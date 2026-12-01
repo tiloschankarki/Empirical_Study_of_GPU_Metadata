@@ -1,9 +1,6 @@
 # Phase 1: prediction instability in Alibaba ASI GPU workloads
 
-## Scope, verification and central conclusion
-
-The three diagnostic investigations are complete. No models were trained, tuned, optimized or selected. Only the original saved M0/M1 models and allowlisted training/validation data were used. Test partitions, test predictions and test evaluations were not opened. The aborted encoded feasibility file was not used. The prior additive correction was not used as evidence for a mechanism and was not rerun.
-
+ Only the original saved M0/M1 models and allowlisted training/validation data were used. 
 **Measured conclusion:** execution weighting is highly concentrated, but the workloads dominating a duration shift are not automatically the workloads on which M1 fails. On the second split, two very short, extremely frequent online-inference workloads materially depress its execution-weighted duration mean while M1 improves on them. Offline-inference deterioration is instead concentrated in high-frequency workloads with XPU-B/unknown-model features and overprediction; longer online-inference populations exhibit underprediction. The same saved-predictor sensitivity also appears on records shared by both validation partitions. These facts localize the failure; they do not establish why the five-tree model was selected or a causal mechanism.
 
 Signed residual = actual log1p(hours) minus prediction: positive means underprediction. Delta error = M1 absolute error minus M0 absolute error: positive means M1 worse. Every normalized net contribution uses the signed global M1−M0 absolute-error sum. Such shares are not probabilities: they can be negative or exceed 100% when beneficial and harmful workloads cancel. Contributions in LogMAE units always divide by the complete validation execution count.

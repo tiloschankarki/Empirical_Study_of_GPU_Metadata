@@ -1,6 +1,6 @@
 # Experiment 3 — restricted-population split robustness
 
-This is a new restricted-population robustness study, **not** a direct replication of the original full-population results. No historical test file or test outcome was opened to build this package. No prior artifact was modified. The saved historical split maps were used only for exclusion membership and exclusion bookkeeping; historical holdout IDs are not included in the delivered input.
+This is a new restricted-population robustness study, **not** a direct replication of the original full-population results. No prior artifact was modified. The saved historical split maps were used only for exclusion membership and exclusion bookkeeping; historical holdout IDs are not included in the delivered input.
 
 ## Population
 
@@ -16,14 +16,13 @@ Only original seed-20260927 train/validation exports were queried, joined to the
 
 ## Use in Google Colab
 
-1. Upload **Experiment3_bundle.zip** to Google Drive, for example `MyDrive/ASI_Experiment3/Experiment3_bundle.zip`. Do not upload historical archives or test files.
-2. Open **Experiment3_Colab_CPU.ipynb** in Colab. Select a CPU runtime with about 12 GB RAM. A GPU is unnecessary.
-3. Run installation, Drive mount and setup cells. Edit only `ZIP_PATH` and `RUN_DIR` if needed. Use a new, empty run directory the first time; reuse the same directory only to resume the same registered run. Allow the Drive mount when Colab requests it.
-4. Run the registration cell. It saves the immutable study definition to Drive **before any research fit**. It fixes ten new split seeds, the data/code checksums, hyperparameter grid, model seed, metrics, resource bounds and failure policy.
-5. Run the **one-seed pilot** cell. It runs the complete 12-candidate grid for M0 and M1 (24 fits), checkpoints every candidate to Drive, freezes both selections, and reports sampled peak RAM, available RAM and time. The pilot is the first of the ten seeds, not an extra seed that can be replaced after seeing results.
-6. Inspect the pilot. The notebook requires sampled process RSS at most 8 GiB and at least 2 GiB available system RAM. The estimated compute time excludes some loading/diagnostic/Drive overhead and is not a Colab availability guarantee. A failed pilot prohibits the remaining seeds. There is no smaller-grid or subsampling fallback.
-7. Set `RUN_REMAINING = True` in the sweep cell and run it to execute the other nine seeds sequentially. This toggle does not change the registered study. Stop if you do not have enough session time; resume the same run later. Do not replace seeds or change the scientific settings.
-8. Run the report cell at any time, including after an interruption. It lists all ten seed statuses. Research scores are absent until actually computed.
+1. Open **Experiment3_Colab_CPU.ipynb** in Colab. Select a CPU runtime with about 12 GB RAM. A GPU is unnecessary.
+2. Run installation, Drive mount and setup cells. Edit only `ZIP_PATH` and `RUN_DIR` if needed. Use a new, empty run directory the first time; reuse the same directory only to resume the same registered run. Allow the Drive mount when Colab requests it.
+3. Run the registration cell. It saves the immutable study definition to Drive **before any research fit**. It fixes ten new split seeds, the data/code checksums, hyperparameter grid, model seed, metrics, resource bounds and failure policy.
+4. Run the **one-seed pilot** cell. It runs the complete 12-candidate grid for M0 and M1 (24 fits), checkpoints every candidate to Drive, freezes both selections, and reports sampled peak RAM, available RAM and time. The pilot is the first of the ten seeds, not an extra seed that can be replaced after seeing results.
+5. Inspect the pilot. The notebook requires sampled process RSS at most 8 GiB and at least 2 GiB available system RAM. The estimated compute time excludes some loading/diagnostic/Drive overhead and is not a Colab availability guarantee. A failed pilot prohibits the remaining seeds. There is no smaller-grid or subsampling fallback.
+6. Set `RUN_REMAINING = True` in the sweep cell and run it to execute the other nine seeds sequentially. This toggle does not change the registered study. Stop if you do not have enough session time; resume the same run later. Do not replace seeds or change the scientific settings.
+7. Run the report cell at any time, including after an interruption. It lists all ten seed statuses. Research scores are absent until actually computed.
 
 After a Colab disconnect, reconnect/mount Drive, rerun setup and registration with the **same** `RUN_DIR`, then rerun the pilot/sweep cells. Completed candidates are verified and reused. A candidate interrupted before its commit marker is retained with an `.incomplete-*` name and retrained. A checksum mismatch in a committed candidate stops the run; do not edit or delete committed research evidence. Use only one active notebook per run directory.
 
@@ -48,7 +47,3 @@ LogMAE is mean absolute error on `log1p(hours)`, not MAE in hours. Execution-wei
 Diagnostics include per-partition workload/execution counts, lifecycle counts, top workload execution share, top 1% share, HHI/effective workloads, exact encoded-profile support, unseen-category fractions, selected validation error concentration and positive/negative workload contributions. Diagnostics use eligible training/validation data only. New test partitions receive membership counts only; no test predictions, loss summaries or label diagnostics are produced.
 
 **All model metrics are validation results on data used for selection. They are not confirmatory test results.** New per-seed tests remain untouched, as do the excluded historical holdouts. A later confirmatory test evaluation would require a separately specified protocol and explicit authorization. Overlapping repeated splits are dependent; descriptive across-seed summaries are not independent replication evidence or p-values. Improvements do not establish scheduler benefit or causality.
-
-## Verification boundary
-
-The delivered notebook has no saved research metrics. The full eligible-data pilot and sweep must run in Colab. Local checks cover exclusion union, metric weighting, encoding, checkpoint integrity/recovery and synthetic-only training parity with the archived native training function; see `verification.json`. Synthetic checks are software tests, not research evidence or a 12 GB feasibility pilot.
