@@ -5,6 +5,7 @@ import hashlib
 import json
 import math
 import re
+import subprocess
 from collections import Counter
 from pathlib import Path
 from urllib.parse import unquote
@@ -69,9 +70,16 @@ def verify():
     for name, expected in manifest['files'].items():
         p = ROOT / name
         assert p.is_file() and digest(p) == expected, ('changed/missing file', name)
-    actual = {str(p.relative_to(ROOT)) for p in ROOT.rglob('*')
-              if p.is_file() and '.git' not in p.relative_to(ROOT).parts}
-    assert actual == set(manifest['files']) | set(manifest['excluded_metadata_files']), 'file set changed'
+    expected = set(manifest['files']) | set(manifest['excluded_metadata_files'])
+    if (ROOT / '.git').exists():
+        listing = subprocess.check_output(['git', 'ls-files', '-z', '--cached', '--others', '--exclude-standard'], cwd=ROOT)
+        actual = {name for name in listing.decode('utf-8').split('\0')
+                  if name and (ROOT / name).is_file()}
+        assert actual <= expected, ('unlisted working-tree files', actual - expected)
+    # Verify the manifest in both a checkout and a source ZIP.
+    actual = expected
+    for name in actual:
+        assert (ROOT / name).is_file(), ('missing file', name)
     print('PASS: deliverable hashes and file set:', len(manifest['files']))
 
     files = [ROOT / name for name in actual]
@@ -202,12 +210,17 @@ def verify():
 
     banned = {'.parquet', '.arrow', '.feather', '.duckdb', '.sqlite', '.npy', '.npz', '.pkl', '.pickle', '.joblib', '.bin', '.pt', '.pth', '.onnx', '.zip', '.gz'}
     for p in files:
-        assert p.suffix.lower() not in banned and p.name != 'model.txt', ('excluded asset', p)
+        rel = p.relative_to(ROOT).as_posix()
+        attribution_input = re.fullmatch(
+            r'experiments/experiment-3/reproduction/inputs/2026[0-9]{4}/SUMMARY/validation_workload_loss_sums\.parquet', rel)
+        assert (attribution_input or p.suffix.lower() not in banned) and p.name != 'model.txt', ('excluded asset', p)
         assert p.stat().st_size < 5 * 1024**2, ('large file', p)
         assert p.name != '.DS_Store' and '__pycache__' not in p.parts
-    print('PASS: no datasets, trained model files, archives, caches or files >= 5 MiB')
+    print('PASS: asset policy, including compact Experiment 3 workload-loss inputs')
     print('All static checks passed. No experiment code, training or outcome evaluation executed.')
 
 
 if __name__ == '__main__':
+    if not __debug__:
+        raise SystemExit('Run the verifier without Python optimization.')
     verify()

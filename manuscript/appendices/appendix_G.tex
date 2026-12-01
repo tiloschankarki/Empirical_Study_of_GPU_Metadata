@@ -1,0 +1,71 @@
+\section{Reproducing the Experiments}\label{app:G}
+
+\setcounter{table}{0}
+\setcounter{figure}{0}
+\setcounter{equation}{0}
+
+\subsection{Required inputs}\label{app:G.1}
+
+Reproduction requires the execution-summary data, workload split assignments,
+model configurations and saved predictions or fitted models.
+Appendix~\ref{app:A} gives the population filters and workload partitioning
+method. Appendix~\ref{app:B} describes encoding and training, and
+Appendix~\ref{app:F} defines the calculations.
+Table~\ref{tab:appendix_G-extra-1} lists the inputs specific to each
+experiment.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Evaluation design and reproducibility inputs by experiment.}\label{tab:appendix_G-extra-1}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Experiment & Evaluation design & Inputs specific to the analysis \\
+\midrule
+1 & Fixed workload-disjoint test split and three fitting seeds. Four-type and separately fitted two-type comparisons (Appendix~\ref{app:C}). & Split assignments, selected models, paired test predictions and the workload bootstrap specification. \\
+2 & Exploratory training and validation comparisons on two workload splits with a fixed fitting seed (Appendix~\ref{app:D}). & Split membership, selected models, paired validation predictions and matching shared executions. \\
+3 & Exploratory comparison of ten restricted-population validation splits with a fixed fitting seed. Test outcomes were not evaluated (Appendix~\ref{app:E}). & Historical test workload IDs for exclusion, the predefined split and model-selection protocol and paired validation predictions or workload-level loss sums and execution counts. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Reproduction procedure}\label{app:G.2}
+
+Apply the eligibility conditions and SHA-256 workload assignment in
+Appendix~\ref{app:A}, keeping the source-row numbers needed to match
+predictions. For Experiment 3, remove all workloads in either historical test
+set before constructing the ten new partitions. The accompanying
+\path|REPRODUCIBILITY_DETAILS.md| records input fingerprints, additional
+environment details and implementation checks separately from the experimental
+method.
+
+To refit the models, build category mappings from training data only and
+evaluate the 12 candidates for each feature configuration. Use the specified
+fitting seed and select the candidate and best iteration by execution-weighted
+validation LogMAE. Resolve exact candidate ties using the lowest ID. Evaluate
+the selected model without retraining on combined training and validation
+data.
+
+To reproduce metrics from saved predictions, match both models on the same
+executions and calculate losses from unrounded values. Use the bootstrap seeds
+and workload-resampling procedures in Appendix~\ref{app:F}. For frequency
+contributions, use the stated tie-breaking rule and divide both groups' loss
+differences by the full validation execution count. The contributions should
+sum to the overall gain. Across the ten splits, calculate means and sample SDs
+with equal weight per split; the overlapping partitions remain descriptive
+comparisons.
+
+\subsection{Materials and reproduction limits}\label{app:G.3}
+
+The separate reproduction documentation records the code, model outputs and
+numerical bundles described in the experiment records. It also distinguishes
+checks reported there from independent retraining, which remains unverified.
+Public availability of the complete materials has not been confirmed.
+
+The dataset documentation describes the released schema \cite{ref16}. The
+analyzed input is attributed to the 2026 release, but its Parquet metadata
+does not provide an independent release identifier. Per-round learning curves
+are unavailable, and the recorded software settings do not guarantee identical
+refits across platforms. Prediction-time feature availability and scheduling
+outcomes remain outside the verified scope of these experiments.

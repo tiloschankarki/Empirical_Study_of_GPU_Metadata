@@ -1,0 +1,208 @@
+\section{Additional Results from Experiment 2}\label{app:D}
+
+\setcounter{table}{0}
+\setcounter{figure}{0}
+
+\setcounter{equation}{0}
+
+\subsection{Validation comparisons}\label{app:D.1}
+
+Experiment 2 compares R+P+A (M0) with R+P+A+O (M1) under split seeds 20260927
+and 20261020, keeping the fitting seed at 20260927. The results use validation
+predictions from models selected on those same validation sets. They are
+exploratory and do not evaluate test outcomes. In particular, the first split
+uses the same selected models as Experiment 1, but its validation results
+differ from the held-out results in Appendix~\ref{app:C}.
+
+\begin{table}[!htbp]
+
+\centering
+
+\footnotesize
+
+\setlength{\tabcolsep}{4pt}
+
+\caption{Validation LogMAE and relative gain.}\label{tab:D.1}
+
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+
+\toprule
+
+Split seed & Validation executions & Validation workloads & Weighting & M0 & M1 & Gain (\%) \\
+
+\midrule
+
+20260927 & 658,761 & 71,074 & Execution & 0.776974 & 0.760785 & 2.083576 \\
+
+20260927 & 658,761 & 71,074 & Equal workload & 0.769928 & 0.741714 & 3.664494 \\
+
+20261020 & 752,865 & 70,929 & Execution & 0.785266 & 0.823796 & \ensuremath{-}4.906626 \\
+
+20261020 & 752,865 & 70,929 & Equal workload & 0.791115 & 0.812909 & \ensuremath{-}2.754915 \\
+
+\bottomrule
+
+\end{tabularx}
+
+\par\smallskip\begin{minipage}{\textwidth}\footnotesize Positive gain favors M1. The execution- and workload-weighted metrics evaluate the same saved pair within each split. Losses and gain percentages are displayed at their available precision. Rounded losses may not reproduce the reported percentages.\end{minipage}
+
+\end{table}
+
+The selected candidate IDs and retained rounds are documented in
+Appendix~\ref{app:B}. The first pair retains 94 and 190 rounds; the second
+retains 141 and 5. Changing the split changes the training and validation
+workloads as well as the selected models. These comparisons cannot separate
+the effects of those changes.
+
+\subsection{Execution concentration and signed error attribution}\label{app:D.2}
+
+\begin{table}[!htbp]
+
+\centering
+
+\footnotesize
+
+\setlength{\tabcolsep}{4pt}
+
+\caption{Frequency concentration in validation.}\label{tab:D.2}
+
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+
+\toprule
+
+Split seed & Top workload fraction & Workloads & Executions & Share of validation executions (\%) \\
+
+\midrule
+
+20260927 & 1\% & 711 & 411,372 & 62.446320 \\
+
+20260927 & 5\% & 3,554 & 546,501 & 82.958918 \\
+
+20260927 & 10\% & 7,108 & 574,510 & 87.210688 \\
+
+20261020 & 1\% & 710 & 496,410 & 65.936124 \\
+
+20261020 & 5\% & 3,547 & 639,849 & 84.988544 \\
+
+20261020 & 10\% & 7,093 & 668,450 & 88.787498 \\
+
+\bottomrule
+
+\end{tabularx}
+
+\par\smallskip\begin{minipage}{\textwidth}\footnotesize Workloads are ranked by execution count; selected counts use the ceiling of the stated fraction of distinct workloads. The three groups are nested and must not be added.\end{minipage}
+
+\end{table}
+
+The most frequent 1\% of workloads contribute approximately +0.006725 LogMAE
+units to the overall gain on the first split and \ensuremath{-}0.016580 on the
+second. Frequent workloads therefore favor different models in the two
+partitions.
+
+Ranking workloads by execution count also differs from ranking them by their
+contribution to increased error. On the second split, the two top-1\% groups
+share 259 of 710 workloads. The error-ranked group accounts for 224.207\% of
+the net increase in error. This can exceed 100\% because improvements on other
+workloads offset part of that increase.
+
+\begin{table}[!htbp]
+
+\centering
+
+\footnotesize
+
+\setlength{\tabcolsep}{4pt}
+
+\caption{Type-specific execution-weighted differences.}\label{tab:D.3}
+
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+
+\toprule
+
+Split seed & Workload type & Executions & Within-type deterioration & Global deterioration contribution \\
+
+\midrule
+
+20260927 & training & 426,146 & \ensuremath{-}0.008610 & \ensuremath{-}0.005569 \\
+
+20260927 & offline\_inference & 131,683 & \ensuremath{-}0.004738 & \ensuremath{-}0.000947 \\
+
+20260927 & online\_inference & 95,598 & \ensuremath{-}0.064844 & \ensuremath{-}0.009410 \\
+
+20260927 & dev & 5,334 & \ensuremath{-}0.032379 & \ensuremath{-}0.000262 \\
+
+20261020 & training & 447,930 & +0.013863 & +0.008248 \\
+
+20261020 & offline\_inference & 146,669 & +0.117245 & +0.022841 \\
+
+20261020 & online\_inference & 154,340 & +0.025724 & +0.005273 \\
+
+20261020 & dev & 3,926 & +0.415635 & +0.002167 \\
+
+\bottomrule
+
+\end{tabularx}
+
+\par\smallskip\begin{minipage}{\textwidth}\footnotesize This table reports deterioration, defined as M1 minus M0. Positive entries favor M0. Table~\ref{tab:D.1} uses the gain convention. A global contribution divides the type's summed loss difference by all validation executions, not by that type's execution count.\end{minipage}
+
+\end{table}
+
+The type-specific contributions sum to the overall difference, up to rounding.
+Offline inference contributes 59.281\% of the second split's net
+deterioration. Its mean signed residual changes from +0.177350 for M0 to
+\ensuremath{-}0.081454 for M1, indicating a shift toward overprediction;
+online inference instead has M1 mean residual +0.481150, indicating
+underprediction. Residual signs use actual minus predicted log duration.
+Opposite errors can cancel in a mean residual.
+
+The two most frequent online-inference workloads on the second split contain
+76,375 executions or 49.485\% of that type's executions. M1 improves on them,
+contributing approximately +0.028587 global LogMAE gain. These two workloads
+favor M1 despite their large execution count. For offline inference, the three
+workloads contributing most to increased error occupy frequency ranks 1, 3 and
+2. The relationship between frequency and error therefore differs across these
+types.
+
+Additional summaries group records by combinations of feature values. Groups
+are ranked only if they contain at least 1,000 executions and 50 workloads;
+smaller groups still contribute to the overall error. For example, the
+online/XPU-E/cv group in the second split contains 76,368 executions from only
+three workloads and is excluded from the three-way rankings. Groups from
+different feature combinations can overlap, so their contributions cannot be
+added together.
+
+\subsection{Shared validation records and conditional uncertainty}\label{app:D.3}
+
+The validation partitions share 100,221 executions from 10,632 workloads.
+Matching confirms the same source-row numbers, workload IDs, six observed
+features and targets in both comparisons. On these same records, the first
+saved pair has M0/M1 LogMAE 0.854011/0.850717; the second has
+0.839569/0.860921. Deterioration changes from \ensuremath{-}0.003294 to
++0.021352. The model pairs therefore give different rankings even on identical
+records. Changes in validation membership alone cannot explain the reversal,
+although this exploratory comparison does not show why the fitted models
+differ. Table~\ref{tab:D.1} reports losses on the full validation sets.
+
+The conditional intervals use 1,000 paired workload-level bootstrap replicates
+with seed 20261027, keeping the fitted models and observed validation
+memberships fixed. The execution-weighted 95\% intervals for relative gain are
+{[}0.302477\%, 4.089371\%{]} on split 20260927 and
+{[}\ensuremath{-}11.349136\%, 0.931480\%{]} on split 20261020. The
+corresponding equal-workload intervals are {[}3.394426\%, 3.961778\%{]} and
+{[}\ensuremath{-}3.043885\%, \ensuremath{-}2.484678\%{]}. These intervals use
+the gain convention throughout. They do not include uncertainty from
+retraining or model selection and are not adjusted for multiple comparisons.
+
+These summaries show where the error differences occur. They do not establish
+what caused them, including whether the five-round selection contributed to
+the second split's result.
+
+Figure~\ref{fig:F05} presents the shared-record validation comparison.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/F05_shared_records.pdf}
+\caption{LogMAE of two saved baseline and augmented predictor pairs evaluated on the same 100,221 validation executions from 10,632 workloads. The displayed differences are gains (M0 minus M1). This exploratory diagnostic does not isolate training-composition and model-selection effects.}
+\label{fig:F05}
+\Description{LogMAE of two saved baseline and augmented predictor pairs evaluated on the same 100,221 validation executions from 10,632 workloads. The displayed differences are gains (M0 minus M1). This exploratory diagnostic does not isolate training-composition and model-selection effects.}
+\end{figure}

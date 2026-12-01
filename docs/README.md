@@ -1,5 +1,8 @@
 # Research documentation
 
+- [Preprocessing methods](preprocessing.md)
+- [Reproduction guide](reproduction.md)
+- [September 22 coverage audit](audits/research-audit-2026-09-22/) and [October 29 artifact audit](audits/research-audit-2026-10-29/)
 - [Evidence guide](evidence-guide.md): sources, metric conventions and evidence levels for landing-page claims.
 - [Source gaps](source-gaps.md): remaining computational reproduction and provenance limits.
 - [Organization record](organization-report.md): scope, consolidation decisions, preserved paths and exclusions.

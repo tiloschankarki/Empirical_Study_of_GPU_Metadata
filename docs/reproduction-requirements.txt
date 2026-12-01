@@ -1,0 +1,6 @@
+# Experiment 1 archive metrics and Experiment 2 validation inference
+numpy==2.0.1
+pandas==2.2.3
+pyarrow==25.0.1
+lightgbm==4.7.0
+duckdb==1.5.5

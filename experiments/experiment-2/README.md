@@ -19,13 +19,25 @@ All reported evidence here is **validation-only**. The saved source contains a l
 | [archived-source/cloud_package/](archived-source/cloud_package/) | Original cloud runner, pipeline, Dockerfile, requirements, protocol and provenance |
 | [results/cloud-results/run_colab_02/](results/cloud-results/run_colab_02/) | Original binding, freeze, environment, encodings, selection and candidate JSON records; models omitted |
 | [exp2_reported_validation_values.csv](exp2_reported_validation_values.csv) | Two-partition compact historical values |
-| [ASI_phase1_prediction_instability_diagnostics/](ASI_phase1_prediction_instability_diagnostics/) | Original phase-one analysis source, protocol, findings and supplemental method note |
-| [ASI_instability_mitigation/](ASI_instability_mitigation/) | Historical diagnostic/mitigation reports and protocol; not a new successful mitigation claim |
-| [provenance/](provenance/) | Original reassessment review and small execution/memory logs |
+| [Phase-one diagnostics](diagnostics/phase1/) | Original phase-one analysis source, protocol, findings and supplemental method note |
+| [Mitigation diagnostics](diagnostics/mitigation/) | Historical diagnostic/mitigation reports and protocol; not a new successful mitigation claim |
+| [provenance/](provenance/) | Original reassessment review |
 
-`exp2_phase1_findings_original.md` and the same report within the diagnostic folder are intentionally retained at established paths; the manuscript package also keeps its frozen input copy.
+`exp2_phase1_findings_original.md` and the same report within the diagnostic folder are intentionally retained at established paths.
 
 ## Reproduction and provenance
+
+The cloud runner shares the [frozen Experiment 1 pipeline](../experiment-1/archived-source/checkpoint/asi_pipeline/). Model-inference reproduction uses the saved-model bundle. To reconstruct the standalone cloud package, copy the cloud package and the shared source into a scratch directory from the repository root.
+
+```sh
+scratch=$(mktemp -d)
+cp -R experiments/experiment-2/archived-source/cloud_package "$scratch/cloud_package"
+mkdir -p "$scratch/cloud_package/pipeline"
+cp -R experiments/experiment-1/archived-source/checkpoint/asi_pipeline "$scratch/cloud_package/pipeline/"
+```
+
+The copied pipeline files match the cloud package's original `SHA256SUMS` entries. The full historical manifest also lists external artifacts.
+
 
 The originals came from `experiment_2_source.zip`. The nested original selection tarball supplied source plus checksums. Both local `asi_colab_source_audit` archives independently match its recovered source byte-for-byte. No missing execution code was rewritten.
 

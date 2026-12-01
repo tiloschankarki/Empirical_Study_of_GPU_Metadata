@@ -1,84 +1,147 @@
-# GPU Runtime Prediction: Lifecycle Metadata, Workload Generalization, and Evaluation Robustness
+# Evaluating the Predictive Value of Workload-Type Metadata in GPU Clusters
 
-Independent Computer Science research on the Alibaba ASI GPU trace. This repository studies the incremental predictive value of the public lifecycle field `job_type_public`, and how its apparent value changes with baseline controls, workload partitions and evaluation weighting.
+### Baseline Dependence, Partition Sensitivity, and Evaluation Weighting
 
-The target is released execution duration, transformed as `log1p(duration_hours)`. The work does not establish a scheduling policy, user-intent measurement, causal mechanism or operational scheduling improvement. The local directory's legacy name does not describe the current research scope.
+**Tiloschan Karki | Independent Research | 2026**
 
-## Research questions
+This research examines whether workload-type metadata provides additional predictive value for execution-duration prediction in GPU clusters.
 
-1. How much does lifecycle metadata add to resource and priority predictors, and how does that gain change after including application/model controls?
-2. How sensitive is the incremental validation performance to workload-disjoint partition composition?
-3. Across ten predefined partitions of a restricted population, how do execution-weighted and equal-workload comparisons differ, and how concentrated are the observed gains and losses?
+My initial interest was in understanding whether information about the objective of a workload could help improve resource prediction in GPU clusters. While exploring existing research and publicly available traces, I became interested in measuring how much predictive value could be obtained from workload-type metadata alone.
 
-## Dataset and scope
+Using the Alibaba ASI GPU trace, I conducted a series of experiments to understand how this predictive value changes depending on the information available to the baseline predictor, the composition of workload partitions and how prediction errors are evaluated.
 
-The original canonical study population contains **4,709,624 executions and 473,265 workload IDs**, with four recognized lifecycle categories and workload-disjoint splits. It is a metadata-rich subset of the ASI trace, not the entire GPU fleet. See the [original checkpoint](experiments/experiment-1/exp1_checkpoint_original.md).
+## Manuscript
 
-Experiment 3 excludes the union of the two historical test workload sets using saved ID-only split maps: **1,337,194 executions / 131,648 workloads** are excluded, leaving **3,372,430 executions / 341,617 workloads**. This is a restricted-population study, not a direct full-population replication; see its [population audit](experiments/experiment-3/archived-source/population_audit.json).
+- [Research manuscript (PDF)](manuscript/main.pdf)
+- [LaTeX source and supplementary materials](manuscript/README.md)
 
-## Experiments and main findings
+## Dataset
 
-| Experiment | Saved evidence | Finding | Evidence boundary |
-| --- | --- | --- | --- |
-| [1 — Lifecycle metadata value](experiments/experiment-1/README.md) | Historical held-out test summary and frozen Windows execution source | Mean relative LogMAE gain of about **5.88%** against resource + priority controls across three model seeds on one split. With stronger application/model controls, gains are **0.81–1.38%**, and all three saved 95% intervals include zero. | Historical held-out test evidence; model seeds share a split and are not independent datasets. |
-| [2 — Partition sensitivity](experiments/experiment-2/README.md) | Two saved validation comparisons, Colab execution/diagnostic notebooks, original cloud runner and follow-up reports | Execution-weighted relative gains change from **+2.084%** to **−4.907%** across two partitions. | Validation-only, post-hoc sensitivity analysis; no independent test result. |
-| [3 — Predefined partition robustness](experiments/experiment-3/README.md) | Original registration/report, **240 candidate records**, CPU runner and notebook | M1 wins **8/10** execution-weighted and **9/10** equal-workload comparisons. Execution-weighted reversals occur for seeds 20261101 and 20261102; the latter favors M1 under equal-workload weighting. | Twelve candidates per model family per split seed; selected-validation results on a restricted population. No independent test result. |
+The Alibaba ASI GPU trace contains approximately 40.5 million execution records. After applying the eligibility criteria, the primary population used in this study consists of 4,709,624 executions belonging to 473,265 distinct workloads.
 
-Lifecycle metadata does **not** consistently improve prediction. The stronger-control effect is small and uncertain in Experiment 1; Experiment 2 reverses sign; Experiment 3 retains negative partitions. Saved concentration and support diagnostics help characterize these patterns, but do not establish their causes. The original-runtime MAE in Experiment 1's broad stronger-control comparison worsens despite lower LogMAE; the metrics answer different questions.
+The study considers four workload types: training, offline inference, online inference and development.
 
-Source numbers and arithmetic checks are indexed in [the evidence guide](docs/evidence-guide.md). Unsupported exact attributions are recorded in [source gaps](docs/source-gaps.md), rather than promoted to findings.
+For Experiment 3, workloads belonging to the test partitions of the earlier experiments were excluded, leaving a population of 3,372,430 executions across 341,617 workloads.
 
-## Metrics and interpretation
+The dataset preparation and eligibility criteria are described in the [preprocessing documentation](docs/preprocessing.md).
 
-LogMAE is absolute prediction error on `log1p(hours)`, not error measured in hours. Relative improvement is `100 × (L0 − L1) / L0`, with positive values favoring M1. Execution weighting gives each execution one vote; equal-workload weighting averages within workload and then across workloads. Neither is GPU-hour weighting or a fairness measure.
+## Experimental Methodology
 
-In Experiments 2 and 3, M0 includes resource, priority and application/model features; M1 adds `job_type_public`. Experiment 3 selects models on execution-weighted validation loss and reports both metrics on that same validation data. Overlapping splits are dependent, and win counts are descriptive, not independent-replication probabilities or significance tests.
+LightGBM regression models are used to predict execution durations on a logarithmic scale. The data is partitioned at the workload level to ensure that executions belonging to the same workload do not appear across training, validation and test partitions within a split.
 
-## Repository structure
+The experiments use a shared hyperparameter grid, with model selection performed separately for each feature configuration using validation error.
+
+Prediction errors are evaluated using execution-weighted LogMAE, equal-workload LogMAE and, for the primary held-out evaluation, mean absolute error in hours. Paired workload-level bootstrapping is used to estimate uncertainty in the held-out results.
+
+## Experiments and Results
+
+### Experiment 1: Baseline Dependence
+
+The first experiment examines how much workload-type metadata improves prediction as more information is made available to the baseline model.
+
+Three baseline configurations are evaluated on a fixed held-out test partition across three model-fitting seeds.
+
+| Baseline configuration | Mean relative LogMAE improvement |
+| --- | ---: |
+| Resource features | 10.95% |
+| Resource and priority features | 5.88% |
+| Resource, priority and application/model features | 1.05% |
+
+The improvement obtained from adding workload-type metadata decreases considerably as the baseline becomes more informative.
+
+Under the richest baseline, the 95% bootstrap confidence intervals include zero for all three fitting seeds. Mean absolute error in hours also increases despite the reduction in LogMAE.
+
+Further analysis across duration groups shows that the improvements are not consistent across short- and long-duration executions.
+
+[Experiment 1 — Source code, results and analysis](experiments/experiment-1/README.md)
+
+### Experiment 2: Partition Sensitivity
+
+The findings from the first experiment motivated an investigation into whether the observed improvements were sensitive to the composition of workload partitions.
+
+Two workload-disjoint partitions are compared while keeping the model-fitting seed fixed.
+
+| Split seed | Relative validation LogMAE improvement |
+| --- | ---: |
+| 20260927 | +2.08% |
+| 20261020 | −4.91% |
+
+Adding workload-type metadata improves prediction in one partition but increases prediction error in the other.
+
+To better understand this difference, the analysis examines how executions are distributed across workloads and how frequently executed workloads contribute to the overall difference in prediction errors.
+
+[Experiment 2 — Source code, results and analysis](experiments/experiment-2/README.md)
+
+### Experiment 3: Evaluation Weighting
+
+The third experiment extends the partition sensitivity analysis to ten predefined workload-disjoint partitions of a restricted population.
+
+In addition to execution-weighted LogMAE, prediction errors are evaluated by assigning equal weight to each workload.
+
+| Evaluation metric | Improved partitions | Mean relative improvement |
+| --- | ---: | ---: |
+| Execution-weighted LogMAE | 8/10 | 0.63% |
+| Equal-workload LogMAE | 9/10 | 2.53% |
+
+In one of the partitions, adding workload-type metadata increases execution-weighted LogMAE by 2.02% while reducing equal-workload LogMAE by 0.98%.
+
+This changes the ranking of the two models without retraining either model or changing their predictions.
+
+The results from Experiments 2 and 3 are based on validation data and are treated as exploratory findings rather than independent test results.
+
+[Experiment 3 — Source code, results and analysis](experiments/experiment-3/README.md)
+
+## Main Findings
+
+The results suggest that the predictive value of workload-type metadata depends on the information already available to the baseline predictor. The measured improvement is also sensitive to the composition of workload partitions and the way prediction errors are aggregated.
+
+These findings highlight the importance of considering baseline configurations, workload distributions and evaluation metrics when assessing the predictive value of additional metadata in GPU cluster traces.
+
+## Repository Structure
 
 ```text
-preprocessing/              Earlier source-backed preprocessing and audit snapshot
+manuscript/                 Research manuscript and LaTeX source
 experiments/
-  experiment-1/             Historical test evidence and frozen execution source
-  experiment-2/             Validation sensitivity, source, notebooks and diagnostics
-  experiment-3/             Restricted-population robustness, source and registration
-analysis/                   Static integrity/evidence verifier and audit index
-audits/                   Dated research and artifact audits
-figures/                    Index and historical reproduction script
-literature/                 Index of retained ASI-related prior-art audits
-paper/                      Frozen October 29 manuscript, data and figure package
-docs/                       Evidence guide, provenance, limitations and organization record
+    experiment-1/           Baseline dependence
+    experiment-2/           Partition sensitivity
+    experiment-3/           Evaluation weighting
+figures/                    Research figures
+analysis/                   Analysis and verification scripts
+docs/                       Methods and supporting documentation
 ```
 
-Original experiment result filenames remain at their existing paths so that historical references and manuscript scripts stay usable. Original and presentation notebooks have distinct filenames. Historical source layouts are retained where imports and relative paths rely on them.
+Each experiment directory contains its corresponding implementation, experimental results and documentation.
 
-## Reproducibility
+## Reproducing the Experiments
 
-**Review and verify without training:**
+The following documentation provides information on dataset preparation, experimental settings and reproduction of the reported results:
 
-```sh
+- [Preprocessing methods](docs/preprocessing.md)
+- [Experimental implementations](experiments/README.md)
+- [Reproduction guide](docs/reproduction.md)
+- [Figures](figures/README.md)
+- [Supporting numerical results](docs/evidence-guide.md)
+
+The numerical consistency of the saved experimental records can be checked without retraining the models by running:
+
+```bash
 python3 -B analysis/verify_repository.py
 ```
 
-The new standard-library verifier parses Python and notebook JSON, checks recorded file hashes and notebook preservation, and verifies arithmetic/selection consistency from saved summaries. It does not import experiment modules, execute notebooks, train models or open datasets/holdouts.
-
-Start with the [experiment index](experiments/README.md), each experiment README and the [source gaps](docs/source-gaps.md). Historical source is preserved byte-for-byte, including its original environment and execution instructions. Those instructions describe earlier stages and are not current completion certificates.
-
-Full computational reproduction requires external raw/canonical or train/validation data, original environments and omitted run artifacts. Dataset paths and hashes remain in frozen provenance. Do not silently substitute inputs, protocols or package versions. No installation, training, new experiment or holdout evaluation was performed for this organization pass.
-
-The [historical figure script](paper/asi_manuscript_2026-10-29/reproduce_figures.py) regenerates figures from saved reports and also rewrites derived CSVs/manifests in its own directory. Use a separate scratch copy if reproducing it; this pass did not run it or regenerate figures.
+Reproducing the experiments from the original dataset requires access to the Alibaba ASI trace, the external experimental artifacts and the corresponding software environments. These requirements and the remaining reproduction limitations are described in the [reproduction guide](docs/reproduction.md) and [source gaps](docs/source-gaps.md).
 
 ## Limitations
 
-- One trace and selected populations limit external validity; workload-disjoint splitting does not establish temporal or cross-cluster generalization.
-- A public lifecycle field is not direct user intent. Prediction-time availability and source-to-split lineage are not fully certified.
-- Stronger controls materially reduce apparent value. A positive LogMAE change does not establish lower runtime, cost, queue delay or scheduling benefit.
-- Validation reuse and dependent splits limit inference in Experiments 2 and 3.
-- Missing per-workload aggregates, original model binaries and some source provenance prevent complete numerical reproduction from this compact repository alone.
-- Retained audits identify prior-art and methodological limits; this pass did not newly verify external citations or establish novelty.
+The study uses a single GPU cluster trace and a selected population of workloads. Although workload-disjoint partitions are used throughout the experiments, the results do not establish generalization across different time periods or GPU clusters.
 
-## Current status
+The validation partitions used in the later experiments can contain overlapping workloads, which limits their interpretation as independent experimental replications.
 
-Experiments 1–3 have saved evidence. The repository is an empirical research record and manuscript work in progress, with explicit reproduction gaps. It is not presented as publication-ready or as an independently confirmed scheduler improvement. See the [organization record](docs/organization-report.md) for this pass and the [historical manuscript revision plan](docs/manuscript-improvement-plan.md) for remaining scientific/editorial work.
+The scope of this study is execution-duration prediction. The experiments do not evaluate the impact of these predictions on GPU scheduling, resource utilization or other operational metrics.
 
-The existing [license](LICENSE) is retained. Dataset and third-party material remain subject to their own terms.
+## Research Status
+
+Completed independent research study. Manuscript prepared for preprint submission.
+
+## License
+
+See [LICENSE](LICENSE). The original dataset and third-party materials remain subject to their respective terms.

@@ -1,0 +1,179 @@
+{
+  "status": "PASS",
+  "sum_atol": 1e-08,
+  "metric_atol": 1e-12,
+  "checks": [
+    {
+      "split_seed": 20261028,
+      "commit_sha256": "PASS",
+      "schema_and_ids": "PASS",
+      "counts": "PASS",
+      "conservation": "PASS",
+      "frozen_logmae_both_models_both_weightings": "PASS",
+      "permutation_trials": 100,
+      "permutation_invariance": "PASS",
+      "historical_six_seed": "PASS"
+    },
+    {
+      "split_seed": 20261029,
+      "commit_sha256": "PASS",
+      "schema_and_ids": "PASS",
+      "counts": "PASS",
+      "conservation": "PASS",
+      "frozen_logmae_both_models_both_weightings": "PASS",
+      "permutation_trials": 100,
+      "permutation_invariance": "PASS",
+      "historical_six_seed": "PASS"
+    },
+    {
+      "split_seed": 20261030,
+      "commit_sha256": "PASS",
+      "schema_and_ids": "PASS",
+      "counts": "PASS",
+      "conservation": "PASS",
+      "frozen_logmae_both_models_both_weightings": "PASS",
+      "permutation_trials": 100,
+      "permutation_invariance": "PASS",
+      "historical_six_seed": "NOT_APPLICABLE"
+    },
+    {
+      "split_seed": 20261031,
+      "commit_sha256": "PASS",
+      "schema_and_ids": "PASS",
+      "counts": "PASS",
+      "conservation": "PASS",
+      "frozen_logmae_both_models_both_weightings": "PASS",
+      "permutation_trials": 100,
+      "permutation_invariance": "PASS",
+      "historical_six_seed": "PASS"
+    },
+    {
+      "split_seed": 20261101,
+      "commit_sha256": "PASS",
+      "schema_and_ids": "PASS",
+      "counts": "PASS",
+      "conservation": "PASS",
+      "frozen_logmae_both_models_both_weightings": "PASS",
+      "permutation_trials": 100,
+      "permutation_invariance": "PASS",
+      "historical_six_seed": "PASS"
+    },
+    {
+      "split_seed": 20261102,
+      "commit_sha256": "PASS",
+      "schema_and_ids": "PASS",
+      "counts": "PASS",
+      "conservation": "PASS",
+      "frozen_logmae_both_models_both_weightings": "PASS",
+      "permutation_trials": 100,
+      "permutation_invariance": "PASS",
+      "historical_six_seed": "NOT_APPLICABLE"
+    },
+    {
+      "split_seed": 20261103,
+      "commit_sha256": "PASS",
+      "schema_and_ids": "PASS",
+      "counts": "PASS",
+      "conservation": "PASS",
+      "frozen_logmae_both_models_both_weightings": "PASS",
+      "permutation_trials": 100,
+      "permutation_invariance": "PASS",
+      "historical_six_seed": "NOT_APPLICABLE"
+    },
+    {
+      "split_seed": 20261104,
+      "commit_sha256": "PASS",
+      "schema_and_ids": "PASS",
+      "counts": "PASS",
+      "conservation": "PASS",
+      "frozen_logmae_both_models_both_weightings": "PASS",
+      "permutation_trials": 100,
+      "permutation_invariance": "PASS",
+      "historical_six_seed": "PASS"
+    },
+    {
+      "split_seed": 20261105,
+      "commit_sha256": "PASS",
+      "schema_and_ids": "PASS",
+      "counts": "PASS",
+      "conservation": "PASS",
+      "frozen_logmae_both_models_both_weightings": "PASS",
+      "permutation_trials": 100,
+      "permutation_invariance": "PASS",
+      "historical_six_seed": "NOT_APPLICABLE"
+    },
+    {
+      "split_seed": 20261106,
+      "commit_sha256": "PASS",
+      "schema_and_ids": "PASS",
+      "counts": "PASS",
+      "conservation": "PASS",
+      "frozen_logmae_both_models_both_weightings": "PASS",
+      "permutation_trials": 100,
+      "permutation_invariance": "PASS",
+      "historical_six_seed": "PASS"
+    }
+  ],
+  "schemas": {
+    "20261028": {
+      "workload_id": "str",
+      "executions": "int64",
+      "m0_loss_sum": "float64",
+      "m1_loss_sum": "float64"
+    },
+    "20261029": {
+      "workload_id": "str",
+      "executions": "int64",
+      "m0_loss_sum": "float64",
+      "m1_loss_sum": "float64"
+    },
+    "20261030": {
+      "workload_id": "str",
+      "executions": "int64",
+      "m0_loss_sum": "float64",
+      "m1_loss_sum": "float64"
+    },
+    "20261031": {
+      "workload_id": "str",
+      "executions": "int64",
+      "m0_loss_sum": "float64",
+      "m1_loss_sum": "float64"
+    },
+    "20261101": {
+      "workload_id": "str",
+      "executions": "int64",
+      "m0_loss_sum": "float64",
+      "m1_loss_sum": "float64"
+    },
+    "20261102": {
+      "workload_id": "str",
+      "executions": "int64",
+      "m0_loss_sum": "float64",
+      "m1_loss_sum": "float64"
+    },
+    "20261103": {
+      "workload_id": "str",
+      "executions": "int64",
+      "m0_loss_sum": "float64",
+      "m1_loss_sum": "float64"
+    },
+    "20261104": {
+      "workload_id": "str",
+      "executions": "int64",
+      "m0_loss_sum": "float64",
+      "m1_loss_sum": "float64"
+    },
+    "20261105": {
+      "workload_id": "str",
+      "executions": "int64",
+      "m0_loss_sum": "float64",
+      "m1_loss_sum": "float64"
+    },
+    "20261106": {
+      "workload_id": "str",
+      "executions": "int64",
+      "m0_loss_sum": "float64",
+      "m1_loss_sum": "float64"
+    }
+  }
+}

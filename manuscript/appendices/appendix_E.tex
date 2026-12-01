@@ -1,0 +1,178 @@
+\section{Additional Results from Experiment 3}\label{app:E}
+
+\setcounter{table}{0}
+\setcounter{figure}{0}
+
+\setcounter{equation}{0}
+
+\subsection{Population and evaluation scope}\label{app:E.1}
+
+Experiment 3 excludes the union of historical test workload IDs from split
+seeds 20260927 and 20261020 before constructing ten new workload-disjoint
+partitions. As defined in Appendix~\ref{app:A}, the historical test sets
+contain 70,705 and 71,500 workloads, with 10,557 in common. Their union
+therefore contains 131,648 workloads. Removing all 1,337,194 associated
+executions from the primary population leaves 341,617 workloads and 3,372,430
+executions:
+
+\begin{equation}
+70{,}705+71{,}500-10{,}557=131{,}648,
+\end{equation} \begin{equation}
+473{,}265-131{,}648=341{,}617,\qquad
+4{,}709{,}624-1{,}337{,}194=3{,}372{,}430.
+\end{equation}
+
+The retained population represents 72.183\% of workloads and 71.607\% of
+executions. The restriction is based on historical test membership and retains
+the four eligible workload types; it is not the two-type finite population in
+Appendix~\ref{app:C}. Historical IDs are used for exclusion membership and
+counts, not historical test outcomes. Features and targets are retained
+without additional cleaning.
+
+The ten split seeds are 20261028--20261106, with fitting seed fixed at
+20260927. Each side uses the 12-candidate grid in Appendix~\ref{app:B}, giving
+240 candidate outcomes. Candidate choice minimizes execution-weighted
+validation LogMAE, with candidate ID breaking ties. Equal-workload results
+reuse those selected predictors; they are not results of separate
+equal-workload optimization. All ten specified partitions were completed. The
+protocol did not allow replacing a split seed after a failed run. Test
+membership was assigned for each split, but test outcomes were not evaluated.
+
+\subsection{All ten validation comparisons}\label{app:E.2}
+
+\begin{table}[!htbp]
+
+\centering
+
+\footnotesize
+
+\setlength{\tabcolsep}{4pt}
+
+\caption{Restricted-population validation results.}\label{tab:E.1}
+
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+
+\toprule
+
+Split seed & Executions & Workloads & Execution M0 & Execution M1 & Gain (\%) & Workload M0 & Workload M1 & Gain (\%) \\
+
+\midrule
+
+20261028 & 498,078 & 51,189 & 0.726590 & 0.707546 & 2.621 & 0.771419 & 0.753788 & 2.285 \\
+
+20261029 & 513,432 & 51,328 & 0.760963 & 0.753716 & 0.952 & 0.774018 & 0.744829 & 3.771 \\
+
+20261030 & 497,218 & 51,404 & 0.765733 & 0.751961 & 1.799 & 0.771629 & 0.745451 & 3.392 \\
+
+20261031 & 476,885 & 50,961 & 0.729070 & 0.719003 & 1.381 & 0.767121 & 0.734240 & 4.286 \\
+
+20261101 & 551,211 & 50,814 & 0.723052 & 0.767299 & -6.119 & 0.796039 & 0.815601 & -2.457 \\
+
+20261102 & 553,132 & 50,999 & 0.801967 & 0.818130 & -2.015 & 0.802192 & 0.794344 & 0.978 \\
+
+20261103 & 425,122 & 51,287 & 0.815797 & 0.798671 & 2.099 & 0.772255 & 0.745112 & 3.515 \\
+
+20261104 & 532,705 & 51,611 & 0.697835 & 0.688280 & 1.369 & 0.764632 & 0.742269 & 2.925 \\
+
+20261105 & 491,615 & 51,380 & 0.699318 & 0.691157 & 1.167 & 0.766861 & 0.738312 & 3.723 \\
+
+20261106 & 578,665 & 51,145 & 0.680174 & 0.659762 & 3.001 & 0.770773 & 0.748350 & 2.909 \\
+
+\bottomrule
+
+\end{tabularx}
+
+\par\smallskip\begin{minipage}{\textwidth}\footnotesize M0 is R+P+A; M1 adds O. Positive relative gain favors M1. All losses are dimensionless. See Appendix~\ref{app:B} for selected candidate identifiers and best iterations.\end{minipage}
+
+\end{table}
+
+M1 has lower execution-weighted loss in 8 of 10 partitions and lower
+equal-workload loss in 9 of 10. Split 20261102 reverses the ranking: execution
+weighting favors M0 (gain \ensuremath{-}2.015370\%), while equal-workload
+weighting favors M1 (+0.978313\%). The predictions and selected models are
+identical across these two evaluations; only aggregation changes. Split
+20261101 favors M0 under both metrics and is not a weighting reversal.
+
+The unweighted mean absolute LogMAE gain across partitions is 0.004497507
+under execution weighting (sample SD 0.019974509) and 0.019464325 under
+equal-workload weighting (sample SD 0.015418689). Here ``absolute gain''
+denotes a signed difference in loss units, not an absolute value. These
+numbers are not mean percentage gains. The partitions share workloads and
+their validation results were also used for model selection. These means and
+SDs describe the ten comparisons; they do not measure uncertainty across
+independent replications.
+
+\subsection{Concentration and additive contributions}\label{app:E.3}
+
+Workloads are ranked by descending execution count, with ties resolved by
+ascending workload ID. The first \(\lceil0.01W\rceil\) workloads form the most
+frequent 1\%, where \(W\) is the number of validation workloads.
+Table~\ref{tab:E.2} reports their execution share and contribution to the
+overall gain. Both groups use the full validation execution count as the
+denominator, as defined in Appendix~\ref{app:F}.
+
+\begin{table}[!htbp]
+
+\centering
+
+\footnotesize
+
+\setlength{\tabcolsep}{4pt}
+
+\caption{Frequency-top-1\% workload contributions.}\label{tab:E.2}
+
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+
+\toprule
+
+Split seed & Execution share (\%) & Top-1\% gain contribution & Remaining gain contribution \\
+
+\midrule
+
+20261028 & 64.010 & 0.011084396 & 0.007959831 \\
+
+20261029 & 65.099 & -0.000099053 & 0.007346317 \\
+
+20261030 & 63.060 & 0.002221511 & 0.011550669 \\
+
+20261031 & 62.634 & -0.000436396 & 0.010503623 \\
+
+20261101 & 67.608 & -0.021642803 & -0.022604238 \\
+
+20261102 & 67.704 & -0.011784732 & -0.004377877 \\
+
+20261103 & 58.519 & 0.005153339 & 0.011971790 \\
+
+20261104 & 65.653 & 0.001686547 & 0.007868187 \\
+
+20261105 & 64.009 & -0.000678906 & 0.008840193 \\
+
+20261106 & 68.334 & 0.013542085 & 0.006870590 \\
+
+\bottomrule
+
+\end{tabularx}
+
+\par\smallskip\begin{minipage}{\textwidth}\footnotesize Share is the percentage of validation executions belonging to the frequency-selected group. Both contribution columns divide summed M0-minus-M1 losses by the complete partition's validation execution count. Their sum is the execution-weighted absolute gain; they are neither within-group means nor percentages.\end{minipage}
+
+\end{table}
+
+The top 1\% of workloads account for 58.519--68.334\% of validation
+executions. Their signed contribution is beneficial in some partitions and
+harmful in others. On splits 20261029, 20261031 and 20261105 the top group is
+harmful while the remainder yields a positive total gain. On split 20261102
+both groups are harmful under execution weighting despite the favorable
+equal-workload result. Having many executions gives these workloads more
+influence on the aggregate error, but does not determine which model they
+favor.
+
+Figure~\ref{fig:F08} presents the concentration and signed-contribution
+diagnostics.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/F08_concentration_attribution.pdf}
+\caption{Restricted-population exploratory diagnostics across ten validation partitions. (a) Execution share of the frequency-top 1\% versus execution-weighted relative LogMAE gain. (b) Signed gain contributions from the frequency-top 1\% and remaining workloads, normalized by the full validation-execution count. Concentration does not establish a causal mechanism.}
+\label{fig:F08}
+\Description{Restricted-population exploratory diagnostics across ten validation partitions. (a) Execution share of the frequency-top 1\% versus execution-weighted relative LogMAE gain. (b) Signed gain contributions from the frequency-top 1\% and remaining workloads, normalized by the full validation-execution count. Concentration does not establish a causal mechanism.}
+\end{figure}

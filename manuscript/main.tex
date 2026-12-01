@@ -1,0 +1,640 @@
+\documentclass[sigconf,nonacm]{acmart}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{seqsplit}
+\usepackage{placeins}
+\usepackage{etoolbox}
+\usepackage{xurl}
+\urlstyle{same}
+\Urlmuskip=0mu plus 2mu\relax
+\AtBeginEnvironment{thebibliography}{\raggedright}
+% Respect a two-float limit for full-width material.
+\setcounter{dbltopnumber}{2}
+\renewcommand{\dbltopfraction}{0.85}
+
+\setlength{\emergencystretch}{2em}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{5}
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.75}
+\settopmatter{printacmref=false,printfolios=true}
+\setcopyright{none}
+\acmDOI{}
+\acmISBN{}
+\acmConference{}{}{}
+% Author details supplied by the author; ORCID and venue remain unset.
+\author{Tiloschan Karki}
+\affiliation{%
+  \department{Department of Computer Science}
+  \institution{Texas State University}
+  \city{San Marcos}
+  \state{Texas}
+  \country{USA}
+}
+\email{tiloschankarki@gmail.com}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\begin{document}
+\title{Evaluating the Predictive Value of Workload-Type Metadata in GPU Clusters: Baseline Dependence, Partition Sensitivity, and Evaluation Weighting}
+\begin{abstract}
+Predictors in GPU scheduling systems use workload metadata to estimate execution duration or resource utilization. However, adding more metadata to a predictor does not necessarily improve its performance. In this study, we examined how much public workload-type metadata contributes to execution duration prediction. We used roughly 4.7 million executions from the Alibaba ASI GPU Cluster Trace(v2026) and trained LightGBM models with different sets of baseline features. On a fixed workload-disjoint test partition, adding workload-type metadata reduced the execution-weighted log-scale mean absolute error (LogMAE) by an average of 10.95\% across three fitting seeds when the baseline contained only resource information. This improvement decreased to 5.88\% when priority information was included in the baseline, and to 1.05\% when application/model information was also included. In the latter comparison all three 95\% paired workload-bootstrap confidence intervals included zero. We also observed an increase in mean absolute error measured in hours across all three fitting seeds. When we grouped executions by their observed duration; the augmented models had higher average LogMAE in both duration groups below six hours throughout the three fitting seeds. Altogether, these groups accounted for 80.3\% of the held-out executions. The results of this duration-based comparison are descriptive. In our exploratory analysis, we also found that the relative performance of the two models differed across selected workload partitions. In one of the ten restricted-population validation partitions when changing from execution-weighted to equal-workload aggregation reversed the model ranking without changing the predictions. Our findings suggest that the measured benefit of adding workload-type metadata depends on what information the baseline already contains, which workloads are evaluated, and how prediction errors are aggregated.
+\end{abstract}
+\maketitle
+\raggedbottom
+
+\section{Introduction}\label{section:1}
+
+GPU-based clusters support different types of workloads that differ in their resource requirements and execution patterns. Estimating how long a workload runs can help with resource allocation and scheduling. However, workloads that request similar resources may still have different execution durations~\cite{ref2,ref5,ref3}. Production traces contain other information about these workloads, such as their priority, application/model information, and workload type. Although these features may be associated with execution duration, we are interested in how much an additional feature improves prediction when other informations are already available to the predictor~\cite{ref7,ref8}.
+
+The improvement we observe may also depend on how we evaluate the models. Workload-disjoint partitions allow us to evaluate predictions on workloads the models have not seen during training. However, changing which workloads belong to the training and evaluation set may also lead to different results. Another factor to consider is how often individual workloads are executed. When some workloads have more executions than others; calculating the average error across all executions gives these workloads greater influence on the overall result. Alternatively, we can calculate the average error for each workload and then give every workload equal weight. It is therefore important to consider what information is available to the baseline model, which workloads are being evaluated, and how their prediction errors are averaged when interpreting an observed improvement~\cite{ref12,ref15,ref10}.
+
+In this paper, we retrospectively examine how much public workload-type metadata contributes to GPU execution-duration prediction. We use the Alibaba ASI GPU Cluster Trace~\cite{ref16,ref5} and train LightGBM models with different sets of baseline features. The trace contains a field called job\_\allowbreak{}type\_\allowbreak{}public, which identifies four types of workloads:- training, online inference, offline inference, and development. We compare models trained with and without this field to understand how much it contributes to prediction under different experimental settings.
+
+The study makes three empirical contributions: First, we examine how the predictive value of workload-type metadata changes as more information is included in the baseline model. We also compare the models using errors measured on both the logarithmic and original duration scales. Second, we investigate whether the observed benefit of adding workload-type metadata remains consistent when different workloads are assigned to the training and validation sets. Finally, we examine how the comparison between the models changes when prediction errors are averaged across executions rather than across workloads, without changing the predictions themselves.
+
+Together, these findings show why an improvement obtained by adding metadata should be interpreted in context of how the models were trained and evaluated. The primary held-out evaluation provides the main evidence for this study, while the subsequent partition and weighting analyses are exploratory and were motivated by our earlier findings. Our aim is not to introduce a new prediction algorithm or establish that workload-type metadata consistently improves predictions across different workload populations. Instead, we examine the conditions under which its measured predictive value changes within the dataset and models used in this study.
+
+\section{Background}\label{section:2}
+
+\subsection{GPU Workloads and Execution Duration Prediction}\label{section:2.1}
+
+Not all workloads running on a GPU cluster perform the same task. In our dataset, workloads are classified into four categories:- training, online inference, offline inference, and development. Training involves learning model parameters from data through repeated computations. Once a model has been trained then it can be used for inference. Online inference usually involves responding to incoming requests, while offline inference can process data in batches without the same response-time requirements. Development workloads may include testing, debugging, or experimenting with models. Two workloads requesting the same GPU capacity may therefore run for different lengths of time depending on the work they perform~\cite{ref5}.
+
+The prediction target in our study is execution duration, measured in hours. This differs from queueing delay and GPU utilization, as the duration of an execution alone does not tell us how efficiently the allocated resources were used~\cite{ref16}.
+
+Previous studies have used information such as requested GPU capacity, hardware specifications, scheduling priority, and application characteristics to predict execution duration~\cite{ref2,ref6,ref3}. However, some of these features may already provide information about the type of workload being executed. This raises the question of how much additional information workload type provides when these features are already available to the predictor.
+
+\subsection{Alibaba ASI GPU Cluster Trace}\label{section:2.2}
+
+The Alibaba ASI GPU Cluster Trace contains data collected from GPU cluster operations. Alibaba has made several tables publicly available, including records of hourly pod activity, server specifications, network measurements, and execution summaries.
+
+We use the asi\_\allowbreak{}opensource\_\allowbreak{}job\_\allowbreak{}execution\_\allowbreak{}summary table for our experiments. Each row in this table represents an observed pod/workload execution span~\cite{ref16,ref5}. One important distinction in this dataset is between an execution and a workload. A workload can have multiple execution records associated with the same workload identifier. We therefore have to account for repeated executions of the same workload when dividing the dataset and calculating prediction errors. The table also provides the recorded duration of each execution in hours, derived from observed execution samples~\cite{ref16}.
+
+For resource information, we use gpu\_\allowbreak{}request and gpu\_\allowbreak{}spec\_\allowbreak{}public. The first field records the requested GPU equivalent capacity and the second provides the public GPU model category. We obtain scheduling priority from priority\_\allowbreak{}class, which includes high-priority, low-priority, and other priority categories.
+
+The dataset also provides information about the application through model\_\allowbreak{}type\_\allowbreak{}public and is\_\allowbreak{}genai\_\allowbreak{}request. The model\_\allowbreak{}type\_\allowbreak{}public field provides the model family and is\_\allowbreak{}genai\_\allowbreak{}request identifies requests that meet Alibaba’s public criteria for classification as generative AI requests~\cite{ref16}.
+
+Our main feature of interest is job\_\allowbreak{}type\_\allowbreak{}public. This field identifies whether a workload belongs to training, online inference, offline inference, or development~\cite{ref16}. We refer to this field as workload-type metadata throughout the paper. It describes the kind of work being performed rather than a stage in the workload’s lifecycle. Section~\ref{section:4} describes how we use these fields to construct the baseline and augmented models.
+
+\subsection{Prediction Evaluation Concepts}\label{section:2.3}
+
+We use two error measures to evaluate our predictions: mean absolute error (MAE) and log-scale mean absolute error (LogMAE). MAE gives us the average absolute difference between the predicted and observed execution durations in hours. A prediction that is off by ten hours contributes more to MAE than one that is off by one hour, regardless of how long the actual execution lasted.
+
+For LogMAE, we calculate the errors after applying a logarithmic transformation to the durations. This reduces the influence of large absolute differences in execution duration. Since the two metrics measure errors on different scales, a model that performs better in terms of LogMAE may not necessarily perform better in terms of MAE.
+
+Another issue we need to consider is that workloads in our dataset do not all have the same number of executions. Suppose one workload has 100 executions and another has only 10. If we calculate the average error across all 110 executions, the first workload contributes ten times as much to the overall error. We refer to this as execution-weighted evaluation.
+
+Alternatively, we can calculate the average error for each workload separately and then take the average across workloads. In this case, both workloads contribute equally to the result, regardless of how many times they were executed. We refer to this as equal-workload evaluation. The choice between these two approaches depends on what we want to measure~\cite{ref15}.
+
+Repeated executions also affect how we divide our dataset. If we randomly split individual execution records, executions belonging to the same workload could appear in both the training and evaluation sets. The model may then benefit from information learned from other executions of that workload during training.
+
+To avoid this overlap, we divide the dataset by workload identifier rather than by individual execution records. All executions belonging to a particular workload are kept in the same partition. This is referred to as workload-disjoint partitioning. It allows us to evaluate predictions on workloads that were not present during training, although the results may still vary depending on which workloads are selected for evaluation.
+
+The mathematical definitions of the error metrics used in our experiments are provided in Section~\ref{section:4.5}.
+
+\section{Related Work}\label{section:3}
+
+\subsection{GPU Workload Characterization and Cluster Traces}\label{section:3.1}
+
+Several studies have examined the behavior of workloads running on large GPU clusters. Studies of Microsoft’s Philly clusters~\cite{ref1}, SenseTime’s Helios clusters~\cite{ref2} and Alibaba’s PAI clusters~\cite{ref3} have looked at workload behavior through resource allocation, queueing, GPU utilization, failures and recurring execution patterns. The study of large language model development workloads~\cite{ref4} also examines the distribution of jobs separately from the distribution of GPU resource consumption. A workload category with a large number of jobs does not necessarily account for a similar proportion of GPU resource consumption.
+
+The Alibaba ASI study~\cite{ref5} examines differences in resource requirements and execution durations across workload types and model categories. Of particular interest to us are the differences in duration distributions across workload types. Although these differences give us a reason to consider workload type as a feature for prediction, we do not yet know how much of this information is already captured by other features. We use the execution-summary data from the ASI trace~\cite{ref16} to examine how much workload type adds to a predictor that already has information about the workload.
+
+\subsection{Execution-Duration Prediction and Metadata-Based Models}\label{section:3.2}
+
+Workload prediction has been studied in the context of GPU cluster scheduling in PAI~\cite{ref3}, Helios~\cite{ref2} and Lucid~\cite{ref6}. These studies also consider settings where workloads recur or where information from previous executions is available. In HPC, Menear and Duplyakin~\cite{ref7} examine the use of application knowledge for runtime prediction. Their related study~\cite{ref8} looks at how different methodological choices affect the performance of runtime prediction models. In our experiments, we are interested in how the choice of baseline features affects the benefit we observe from adding workload type.
+
+ATLAS~\cite{ref9} uses Alibaba’s PAI-2020 trace to study processing-time prediction and its use in scheduling. The authors use resource requirements, workload and group identifiers, recurrence signatures and historical information as inputs to their predictors. They also conduct feature ablation experiments to examine how much recurrence and group information adds to a model that uses only resource information. For their scheduling experiments, they consider measures such as total completion time, makespan and maximum stretch.
+
+Our approach to feature ablation is similar in that we compare models with and without additional workload information. However, we do not limit our comparison to a baseline containing only resource features. We gradually include priority and application/model information in the baseline and examine the contribution of workload type at each step.
+
+\subsection{Evaluation Robustness and Workload Generalization}\label{section:3.3}
+
+Roberts et al.~\cite{ref10} study cross-validation in datasets where observations are not independent of one another. Gorman and Bedrick~\cite{ref11} examine the use of standard dataset splits for model evaluation. Bouthillier et al.~\cite{ref12} investigate how different sources of variation affect machine learning benchmarks.
+
+Since our dataset contains multiple executions of the same workload, we split the data by workload identifier rather than by individual execution records. This allows us to evaluate the models on workloads they have not encountered during training. We also consider different workload partitions in our experiments because a comparison based on one partition may not hold when the models are trained and evaluated on a different set of workloads.
+
+The choice of error metric is another aspect of model evaluation that has been studied in previous work. TARE~\cite{ref13} examines errors in the tail of the runtime distribution and the use of resource-related weighting in HPC runtime evaluation. Opitz~\cite{ref14} examines how the choice of metric affects model comparisons in classification. Kahan et al.~\cite{ref15} discuss the difference between giving equal weight to individual observations and giving equal weight to groups.
+
+The distinction discussed by Kahan et al.~\cite{ref15} is relevant to our dataset because some workloads have considerably more execution records than others. When we calculate the average error across all executions, workloads that run more frequently receive more weight in the final result. We therefore also calculate the average error by giving each workload equal weight.
+
+In our study, we examine the contribution of workload-type metadata under different sets of baseline features and workload partitions. For the weighting comparison, we use the same set of predictions and change only how the errors are averaged. This allows us to examine the effect of error weighting separately from the changes that occur when we train and evaluate models on different workload partitions.
+
+\section{Dataset and Experimental Methodology}\label{section:4}
+
+\subsection{Trace Source, Units of Analysis and Analytic Populations}\label{section:4.1}
+
+The dataset used in this study comes from the 2026 release of the Alibaba ASI GPU Cluster Trace~\cite{ref16,ref5}. The execution-summary table contains 40,522,321 execution records. Since a workload can have multiple executions, we use workload\_\allowbreak{}id to identify executions that belong to the same workload.
+
+For our analysis, we retained records that had a non-null workload identifier and belonged to one of the four categories in job\_\allowbreak{}type\_\allowbreak{}public: training, offline inference, online inference or development. After applying these two conditions, the dataset contained 4,709,624 execution records from 473,265 distinct workloads. Having a workload identifier was necessary because all executions belonging to the same workload needed to be placed in the same partition.
+
+The retained records account for 11.62\% of the original execution-summary table. The records were selected based on the two conditions described above and were not randomly sampled from the trace. Therefore, the retained and excluded records may differ in their execution durations or metadata.
+
+Of the 4,709,624 retained executions, 2,959,547 were training, 1,031,311 were offline inference, 689,960 were online inference and 28,806 were development executions. During preprocessing, execution durations were checked to ensure that they were positive and finite. No records were removed for having unusually short or long durations.
+
+The same population was used for the primary held-out evaluation and the partition-sensitivity analysis. For the restricted-population sensitivity analysis, we removed workloads that appeared in either of the test partitions generated using split seeds 20260927 and 20261020. This removed 131,648 workloads and their 1,337,194 execution records. The remaining dataset contained 3,372,430 executions from 341,617 workloads. Removing these workloads ensured that the earlier test workloads were not reused in the later validation analysis.
+
+\begin{table}[tbp]
+\centering
+\caption{Construction of the analytic populations.}
+\label{table:population}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}Xrr}
+\toprule
+Population or filtering stage & Execution records & Distinct workloads \\
+\midrule
+Raw execution-summary trace & 40,522,321 & --- \\
+Records with non-null workload IDs & 4,792,402 & 501,183 \\
+Primary population: four eligible workload types & 4,709,624 & 473,265 \\
+Historical test workloads excluded & \ensuremath{-}1,337,194 & \ensuremath{-}131,648 \\
+Restricted population & 3,372,430 & 341,617 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The first two filtering conditions were applied together. The intermediate count of records with non-null workload identifiers is included in Table~\ref{table:population} to show how the primary population was obtained. The historical test workloads were removed from this primary population.
+
+\subsection{Prediction Task and Feature Configurations}\label{section:4.2}
+
+The models are trained to predict execution duration using supervised regression. Instead of training directly on the recorded duration in hours, we apply a logarithmic transformation. For an execution \(i\), the target is
+
+\[ y_i=\log(1+d_i) \]
+
+where \(d_i>0\) is the recorded execution duration in hours. The logarithmic transformation reduces the numerical influence of longer durations without removing those executions from the dataset.
+
+The features used in our experiments are divided into four groups based on the information they contain~\cite{ref16}:
+
+\par\noindent\begin{minipage}{\linewidth}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{l>{\raggedright\arraybackslash}X}
+\toprule
+Feature group & Fields \\
+\midrule
+Resource information (R) & gpu\_\allowbreak{}request, gpu\_\allowbreak{}spec\_\allowbreak{}public \\
+Priority information (P) & priority\_\allowbreak{}class \\
+Application/model information (A) & model\_\allowbreak{}type\_\allowbreak{}public, is\_\allowbreak{}genai\_\allowbreak{}request \\
+Workload-type metadata (O) & job\_\allowbreak{}type\_\allowbreak{}public \\
+\bottomrule
+\end{tabularx}
+\end{minipage}\par
+
+The primary held-out evaluation starts with resource information as the baseline. Priority information is then added to the baseline, followed by application/model information. At each of these three stages, a separate model is trained with workload-type metadata included.
+
+This gives us three pairs of feature configurations:
+
+\par\noindent\begin{minipage}{\linewidth}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}Xr}
+\toprule
+Baseline & With workload type \\
+\midrule
+R & R+O \\
+R+P & R+P+O \\
+R+P+A & R+P+A+O \\
+\bottomrule
+\end{tabularx}
+\end{minipage}\par
+
+The purpose of these comparisons is to examine whether the information already available to the baseline affects the benefit of adding job\_\allowbreak{}type\_\allowbreak{}public. The comparison between R+P+A and R+P+A+O is also used in the subsequent analyses.
+
+Workload identifiers, recorded execution durations and fields derived from execution outcomes are not used as input features in the primary comparisons. The metadata comes from recorded executions, so its availability at the time a scheduler makes a prediction is not established in this study.
+
+\subsection{Workload-Disjoint Partitioning and Study Sequence}\label{section:4.3}
+
+Since the dataset contains repeated executions of the same workload, splitting the data by individual execution records could place executions from the same workload in both the training and test sets. To avoid this, the dataset is split at the workload level~\cite{ref10}.
+
+The partition of each workload is determined using a SHA-256 hash of its identifier and the split seed. All executions with the same workload\_\allowbreak{}id are assigned to that partition. The intended split is 70\% for training, 15\% for validation and 15\% for testing, based on the number of distinct workloads.
+
+For the primary held-out evaluation, we chose 20260927 as the split seed. The resulting partitions contained the following numbers of workloads and executions.
+
+\par\noindent\begin{minipage}{\linewidth}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}Xrr}
+\toprule
+Partition & Distinct workloads & Executions \\
+\midrule
+Training & 331,486 & 3,339,542 \\
+Validation & 71,074 & 658,761 \\
+Testing & 70,705 & 711,321 \\
+\bottomrule
+\end{tabularx}
+\end{minipage}\par
+
+The models were trained using three fitting seeds, 20260927--20260929, on the same workload partition. Keeping the partition fixed allowed us to examine how the results varied with model fitting.
+
+In the partition-sensitivity analysis, the fitting seed was kept fixed at 20260927 and two different split seeds were used: 20260927 and 20261020. The aim was to examine whether the comparison between R+P+A and R+P+A+O changed when the models were trained and evaluated on different sets of workloads.
+
+The restricted-population sensitivity analysis used the smaller dataset described in Section~\ref{section:4.1}. Ten consecutive split seeds, 20261028--20261106, were selected before running this analysis. The protocol did not permit replacing a seed if its run failed. The fitting seed remained 20260927 for all ten splits. Only the validation partitions were used for model comparisons in this analysis, and their corresponding test partitions were not evaluated.
+
+Throughout the experiments, the split seed determines which partition a workload belongs to, while the fitting seed controls randomness during model training. The three analyses were conducted in sequence, with the later experiments motivated by observations from the earlier ones.
+
+\subsection{Model Training and Selection Protocol}\label{section:4.4}
+
+The experiments use LightGBM regression models with an L1 objective on the log-transformed execution durations~\cite{ref17,ref18}. Each feature configuration is trained using the same grid of 12 hyperparameter candidates. The candidates differ in tree complexity, the minimum number of samples in a leaf and feature subsampling.
+
+Training is limited to 200 boosting rounds, with early stopping after 30 rounds without improvement on the validation set. The number of boosting rounds reported for a selected model corresponds to the iteration at which its validation error was lowest, not the total number of rounds completed before early stopping. We formed the grid by combining 15, 31 and 63 as the maximum number of leaves, 20 and 100 as the minimum number of samples per leaf and 0.8 and 1.0 as the feature fraction. Candidate IDs run from 1 to 12 in that order, with feature fraction varying fastest and the number of leaves varying slowest. We used a learning rate of 0.05, a bagging fraction of 0.8 and a bagging frequency of 1 for all candidates. We used the LightGBM regression\_\allowbreak{}l1 objective and the l1 validation metric. Each fit used two CPU threads with deterministic, column-wise training, feature pre-filtering disabled and verbosity set to \ensuremath{-}1. We set the general, bagging, feature-fraction and data-random seeds to the fitting seed.
+
+For categorical features, the categories are obtained from the training partition. We convert the nonmissing values to strings, sort the unique strings and assign integer codes starting at zero. Missing values and categories not seen during training are encoded as \ensuremath{-}1~\cite{ref19}. We store these codes as 32-bit integers and pass the columns to LightGBM as native categorical features, including is\_\allowbreak{}genai\_\allowbreak{}request. Numerical features are converted to floating-point values. We use 64-bit floating-point values and represent missing numerical values as NaN.
+
+Model selection is performed separately for each feature configuration. Of the 12 candidates, the one with the lowest execution-weighted validation LogMAE is selected. If two or more candidates have the same error, we select the candidate with the lowest ID.
+
+The selected models are used directly for evaluation without retraining them on the combined training and validation data. Equal-workload LogMAE is calculated later from the saved predictions and is not used to select models.
+
+\subsection{Evaluation Metrics and Uncertainty Estimation}\label{section:4.5}
+
+LogMAE is the main metric used to compare the models in our experiments. Given \(N\) executions with recorded durations \(d_i\) and predicted log durations \(\hat{y}_i\), the execution-weighted LogMAE is calculated as
+
+\begin{equation}
+E_{\mathrm{exec}}= \frac{1}{N}\sum_{i=1}^{N} \lvert \log(1+d_i)-\hat{y}_i\rvert .
+\label{equation:1}
+\end{equation}
+
+To measure the percentage improvement from adding workload-type metadata, we use
+
+\begin{equation}
+G=100\frac{E_0-E_1}{E_0},
+\label{equation:2}
+\end{equation}
+
+where \(E_0\) is the error of the baseline model and \(E_1\) is the error of the model that includes workload-type metadata. A positive value of \(G\) means that adding workload type reduced the error. A negative value means that the baseline performed better.
+
+The metric in Equation~\ref{equation:1} treats every execution equally. However, workloads in our dataset do not all have the same number of executions. A workload with 100 executions contributes 100 times as much weight to this metric as a workload with only one execution.
+
+To examine the effect of this difference, we also calculate LogMAE by first averaging the errors within each workload and then taking the average across all workloads. For \(W\) workloads, where workload \(w\) contains \(n_w\) executions, this is calculated as
+
+\begin{equation}
+E_{\mathrm{workload}}= \frac{1}{W}\sum_{w=1}^{W} \left[ \frac{1}{n_w} \sum_{i\in w} \lvert \log(1+d_i)-\hat{y}_i\rvert  \right].
+\label{equation:3}
+\end{equation}
+
+This gives each workload the same overall weight regardless of how many times it was executed. Both metrics are calculated using the same predictions, so changing the evaluation weights does not require training another model.
+
+For the primary held-out evaluation, a paired workload-level bootstrap is used to estimate uncertainty in the relative LogMAE improvements. Rather than sampling individual executions, we sample workloads with replacement and retain the errors from both models for each sampled workload. If a workload is sampled more than once, its contribution is counted accordingly~\cite{ref21,ref20}.
+
+The relative improvement is recalculated for each of the 1,000 bootstrap replicates. The 2.5th and 97.5th percentiles of these values are used to obtain the 95\% confidence interval. Since the bootstrap uses saved predictions from a fixed test partition, these intervals do not account for changes that could occur from retraining the models or selecting a different partition.
+
+Mean absolute error in hours is also reported for the primary held-out evaluation. This gives us a way to check whether a reduction in LogMAE is accompanied by a reduction in absolute prediction error on the original duration scale. To calculate MAE in hours, we first set negative log-duration predictions to zero and then convert the predictions back to hours using
+
+\[ \hat{d}_i=\operatorname{expm1}(\max(\hat{y}_i,0))=\exp(\max(\hat{y}_i,0))-1. \]
+
+This keeps the predicted durations nonnegative. LogMAE uses the original log-duration predictions before clipping.
+
+\subsection{Workload-Frequency Concentration and Signed Loss Attribution}\label{section:4.6}
+
+Some workloads in the dataset have considerably more execution records than others. To examine how these workloads contribute to the overall model comparison, the workloads in each validation partition are sorted by their number of executions in descending order. Ties are resolved by sorting workload identifiers in ascending order.
+
+The most frequent 1\%, 5\% and 10\% of workloads are selected using
+
+\[ k=\lceil pW\rceil, \]
+
+where \(W\) is the total number of workloads in the partition and \(p\) is the selected fraction.
+
+Counting executions alone does not tell us whether a group of workloads favors one model over the other. For this reason, we calculate the difference between the prediction errors of the two models for every workload.
+
+For a workload \(w\), the signed loss difference is
+
+\begin{equation}
+D_w=\sum_{i\in w}(e_{0i}-e_{1i}),
+\label{equation:4}
+\end{equation}
+
+where \(e_{0i}\) and \(e_{1i}\) are the absolute log-duration errors of the baseline model and the model with workload-type metadata, respectively. Positive values favor the model with workload type and negative values favor the baseline.
+
+The contribution of a group of workloads \(S\) to the overall difference in execution-weighted LogMAE is calculated as
+
+\begin{equation}
+C_S=\frac{1}{N}\sum_{w\in S}D_w,
+\label{equation:5}
+\end{equation}
+
+where \(N\) is the total number of executions in the validation partition.
+
+We calculate this contribution separately for the most frequent 1\% of workloads and the remaining 99\%. Both calculations use the total number of validation executions as the denominator. As a result, adding the two contributions gives the overall difference in execution-weighted LogMAE between the models.
+
+This analysis is used alongside the comparison of execution-weighted and equal-workload LogMAE to examine how prediction errors are distributed across workloads. It does not establish that execution frequency itself causes differences in model performance.
+
+\subsection{Reproducibility and Analysis Scope}\label{section:4.7}
+
+The source code, preprocessing steps and experiment settings are preserved along with the selected models, saved predictions and evaluation results. File inventories and SHA-256 hashes are maintained to verify the saved files. The model-selection records also make it possible to identify which hyperparameter configuration produced each reported result. The recorded environment for the primary held-out run used Python 3.12.10, LightGBM 4.7.0, NumPy 2.5.3, pandas 3.0.6 and PyArrow 25.0.1 on 64-bit Windows 11. The saved encoding dictionaries accompany the selected models.
+
+For the primary held-out evaluation, model selection was completed using the validation set before evaluating the selected models on the fixed test set. The later analyses use validation predictions and were motivated by findings from the earlier experiments.
+
+The restricted-population analysis followed a separate protocol that specified the workloads to be excluded, the ten split seeds, the model-selection procedure and the conditions for running the experiments. Section~\ref{section:4.3} describes the workload exclusions and split seeds.
+
+Since workloads can appear in the validation sets of different splits, the comparisons from these later experiments are treated as exploratory findings rather than independent test replications
+
+\section{Experimental Results}\label{section:5}
+
+Our first experiment examines how much workload type contributes to duration prediction as more features are made available to the baseline model. The results from this experiment led us to investigate whether the observed improvement would persist if we changed the workloads used for training and validation. In the final experiment, we extended this comparison to ten additional partitions and examined how giving equal weight to workloads instead of executions affected our results. The latter two experiments use validation predictions and are exploratory.
+
+\subsection{Predictive Value of Workload-Type Metadata Under Increasing Feature Controls}\label{section:5.1}
+
+For the first experiment, the workloads assigned to the training, validation and test sets remained unchanged across all three fitting seeds. This allowed us to compare models trained with and without workload type on the same test executions.
+
+With resource information alone (R), adding workload type gave an average reduction of 10.95\% in execution-weighted LogMAE across the three fitting seeds. Once priority information was available to the baseline (R+P), the improvement was 5.88\%. What stood out in Figure~\ref{figure:1} was how little workload type added once the baseline also had application/model information (R+P+A), with an average improvement of only 1.05\%.
+
+\begin{figure*}[tbp]
+\centering
+\includegraphics[width=.83\linewidth]{figures/F01_control_ablations.pdf}
+\caption{Relative held-out test LogMAE gains from workload-type augmentation under R, R+P and R+P+A controls across three fitting seeds. Left: four-type population; right: separately fitted finite-population models. The primary manuscript results concern the four-type population. The models in the right panel were fitted and selected using only the training and offline inference workload types. The two panels use different horizontal scales.}
+\label{figure:1}
+\Description{Relative held-out test LogMAE gains from workload-type augmentation under R, R+P and R+P+A controls across three fitting seeds. Left: four-type population; right: separately fitted finite-population models. The primary manuscript results concern the four-type population. The models in the right panel were fitted and selected using only the training and offline inference workload types. The two panels use different horizontal scales.}
+\end{figure*}
+
+Under R+P+A, adding workload type lowered LogMAE in all three fitting seeds, although none of the improvements exceeded 1.38\%. Table~\ref{table:test-logmae} contains the test errors for each seed. The confidence intervals obtained through workload-level bootstrapping all include zero, as shown in Figure~\ref{figure:2}.
+
+\begin{table*}[tbp]
+\centering
+\caption{Held-out test performance under richer feature controls.}
+\label{table:test-logmae}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+Fitting seed & Baseline LogMAE & Augmented LogMAE & Improvement & 95\% bootstrap CI \\
+\midrule
+20260927 & 0.7262 & 0.7193 & +0.95\% & [\ensuremath{-}1.16\%, 2.56\%] \\
+20260928 & 0.7247 & 0.7188 & +0.81\% & [\ensuremath{-}1.32\%, 2.40\%] \\
+20260929 & 0.7275 & 0.7175 & +1.38\% & [\ensuremath{-}0.76\%, 3.01\%] \\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize Baseline: R+P+A; augmented: R+P+A+O. LogMAE measures mean absolute error on the log-transformed duration scale (lower is better). Confidence intervals are based on 1,000 paired workload-level bootstrap resamples of the fixed test predictions. All reported intervals span zero.\end{minipage}
+\end{table*}
+
+\begin{figure*}[tbp]
+\centering
+\includegraphics[width=.77\linewidth]{figures/F02_heldout_uncertainty.pdf}
+\caption{Four-type richer-control held-out relative LogMAE gains across three fitting seeds, with 95\% paired workload-bootstrap intervals. The intervals condition on fixed test predictions and one fixed workload partition.}
+\label{figure:2}
+\Description{Four-type richer-control held-out relative LogMAE gains across three fitting seeds, with 95\% paired workload-bootstrap intervals. The intervals condition on fixed test predictions and one fixed workload partition.}
+\end{figure*}
+
+The results were different when we measured prediction errors in hours. Although adding workload type lowered LogMAE, it increased MAE in all three fitting seeds. For instance, under fitting seed 20260928, the MAE increased from 15.455 to 15.651 hours. The results for the other two seeds are reported in Table~\ref{table:test-hours}.
+
+\begin{table}[tbp]
+\centering
+\caption{Held-out original-duration MAE under richer controls.}
+\label{table:test-hours}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}Xrr}
+\toprule
+Fitting seed & Baseline MAE (h) & Augmented MAE (h) \\
+\midrule
+20260927 & 15.484 & 15.668 \\
+20260928 & 15.455 & 15.651 \\
+20260929 & 15.490 & 15.569 \\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize Baseline: R+P+A; augmented: R+P+A+O. Lower MAE is better.\end{minipage}
+\end{table}
+
+Despite the improvement under R+P+A, the model with workload type performed worse on average for executions lasting less than six hours. Among the 354,126 executions that lasted less than an hour, the relative gains ranged from \ensuremath{-}7.638\% to \ensuremath{-}6.885\% across the three fitting seeds. The next group contained 217,286 executions lasting from one hour to below six hours and also showed negative gains ranging from \ensuremath{-}2.427\% to \ensuremath{-}0.618\%.
+
+These two groups account for 571,412 of the 711,321 test executions (80.3\%). All reported duration groups starting from six hours showed positive gains across all three fitting seeds (Figure~\ref{figure:DURATION}). These values describe the average error within each duration group. We did not calculate confidence intervals for these groups or count how many individual executions had higher prediction errors.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth,trim=8bp 10bp 335bp 47bp,clip]{figures/F03_duration_strata.pdf}
+\caption{Relative held-out LogMAE gains from adding workload type to R+P+A in the four-type population, grouped by observed duration. Each group shows three fitting seeds. These comparisons are descriptive.}
+\label{figure:DURATION}
+\Description{Relative held-out LogMAE gains from adding workload type to R+P+A in the four-type population, grouped by observed duration. Each group shows three fitting seeds. These comparisons are descriptive.}
+\end{figure}
+
+\subsection{Sensitivity to Workload Partition Composition}\label{section:5.2}
+
+The small improvement observed under R+P+A led us to question whether workload type would still be useful if different workloads were used for training and validation. In the first experiment, we changed the fitting seed without changing the partition. Here, the fitting seed remained fixed at 20260927 and the workload assignments were changed using two split seeds.
+
+Adding workload type improved the result in one partition but worsened it in the other. In Table~\ref{table:partitions}, the LogMAE for split seed 20260927 dropped from 0.776974 to 0.760785, giving an improvement of 2.08\%. Changing the split seed to 20261020 gave a different result. The baseline had a LogMAE of 0.785266, which increased to 0.823796 after adding workload type, making the error 4.91\% higher.
+
+\begin{table*}[tbp]
+\centering
+\caption{Predictive performance across selected workload-disjoint validation partitions.}
+\label{table:partitions}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+Split seed & Validation executions & Baseline LogMAE & Augmented LogMAE & Relative improvement \\
+\midrule
+20260927 & 658,761 & 0.776974 & 0.760785 & +2.08\% \\
+20261020 & 752,865 & 0.785266 & 0.823796 & \ensuremath{-}4.91\% \\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize Baseline: R+P+A; augmented: R+P+A+O. Positive relative improvements favor workload-type augmentation. Results are measured on validation partitions used for model selection.\end{minipage}
+\end{table*}
+
+The number of boosting rounds selected for the models also differed between the two partitions. In the first partition, the model with workload type retained 190 rounds compared with 94 for the baseline. In the second partition, the same feature configuration retained only five rounds, whereas its baseline retained 141.
+
+Both partitions used the same configured round budget and patience described in Section~\ref{section:4.4}. Since changing the split seed changes the workloads available for training and validation, it is difficult to attribute the difference in performance to any one factor. The selected number of boosting rounds also differs between the two partitions. These results alone do not establish that early stopping was responsible for the difference.
+
+Figure~\ref{figure:3} presents the results for both execution-weighted and equal-workload LogMAE. The difference between these two ways of measuring error led us to examine how frequently individual workloads appeared in each validation set.
+
+\begin{figure*}[tbp]
+\centering
+\includegraphics[width=.83\linewidth]{figures/F04_two_partition_sensitivity.pdf}
+\caption{Execution-weighted and equal-workload relative LogMAE gains for the two selected workload-disjoint validation partitions, split seeds 20260927 and 20261020. These exploratory comparisons use validation data also used for model selection.}
+\label{figure:3}
+\Description{Execution-weighted and equal-workload relative LogMAE gains for the two selected workload-disjoint validation partitions, split seeds 20260927 and 20261020. These exploratory comparisons use validation data also used for model selection.}
+\end{figure*}
+
+\subsection{Workload-Frequency Concentration and Loss Attribution}\label{section:5.3}
+
+While examining the two validation partitions, we found that a large proportion of executions came from a small number of workloads. In the partition generated using split seed 20260927, just 1\% of the workloads accounted for 62.45\% of all validation executions. The concentration was even higher in the second partition, where the most frequent 1\% accounted for 65.94\% of executions.
+
+Table~\ref{table:concentration} shows how these percentages increase when the most frequently executed 5\% and 10\% of workloads are considered.
+
+\begin{table}[tbp]
+\centering
+\caption{Execution concentration across selected validation partitions.}
+\label{table:concentration}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}Xrr}
+\toprule
+Most frequent workloads & Split 20260927 & Split 20261020 \\
+\midrule
+Top 1\% & 62.45\% & 65.94\% \\
+Top 5\% & 82.96\% & 84.99\% \\
+Top 10\% & 87.21\% & 88.79\% \\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize Values indicate the cumulative percentage of validation executions associated with the specified fraction of workloads.\end{minipage}
+\end{table}
+
+Given how many executions came from these workloads, we wanted to see how much they contributed to the difference in error between the two models. Using the calculation described in Section~\ref{section:4.6}, the contribution of the most frequent 1\% was calculated separately from that of the remaining workloads.
+
+For split seed 20260927, the most frequent 1\% contributed approximately +0.00673 LogMAE units to the total improvement of +0.01619. In the second partition, this group contributed \ensuremath{-}0.01658 LogMAE units to the overall difference of \ensuremath{-}0.03853. Both calculations use the total number of validation executions as the denominator, with positive values indicating lower error for the model with workload type.
+
+In both partitions, roughly 42--43\% of the net difference in LogMAE came from just 1\% of the workloads. In the first partition, this group contributed to the improvement obtained by adding workload type. In the second, it contributed to the increase in error. The remaining 99\% of workloads accounted for more than half of the net difference in each partition.
+
+The number of executions associated with a workload determines how much influence it has on execution-weighted LogMAE. Given the concentration observed in both partitions, we wanted to examine whether the comparison between the two models would change if each workload contributed equally to the final error.
+
+\subsection{Sensitivity to Evaluation Weighting}\label{section:5.4}
+
+For the final experiment, the comparison was extended to ten workload partitions. Since this experiment was designed after examining the earlier results, we first removed all workloads that had been assigned to the test sets of split seeds 20260927 and 20261020. This was done using workload identifiers without accessing their test outcomes.
+
+A total of 131,648 workloads and their 1,337,194 executions were removed, leaving 341,617 workloads with 3,372,430 executions for this experiment.
+
+The ten split seeds, 20261028--20261106, were fixed before running the experiments. The fitting seed remained at 20260927 and the model-selection procedure was unchanged. Fixing the split seeds beforehand meant that partitions could not be replaced based on the results they produced.
+
+Adding workload type lowered execution-weighted LogMAE in eight of the ten partitions. When each workload was given equal weight, nine partitions favored the model with workload type. The difference was also visible in the average improvement across the ten partitions, which was 0.63\% when measured across executions and 2.53\% when measured across workloads (Table~\ref{table:weighting}).
+
+\begin{table}[tbp]
+\centering
+\caption{Evaluation-weighting sensitivity across ten restricted-population validation partitions.}
+\label{table:weighting}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}Xrr}
+\toprule
+Statistic & Execution-weighted & Equal-workload \\
+\midrule
+Partitions favoring augmentation & 8/10 & 9/10 \\
+Mean relative LogMAE improvement & +0.63\% & +2.53\% \\
+Mean absolute LogMAE improvement & +0.00450 & +0.01946 \\
+Worst relative improvement & \ensuremath{-}6.12\% & \ensuremath{-}2.46\% \\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize Means are descriptive averages across the ten selected validation partitions. Absolute improvement is a signed difference in LogMAE units. Positive values favor workload-type augmentation. The partitions overlap and are not independent experimental replications.\end{minipage}
+\end{table}
+
+Although the ten split seeds were fixed before running this analysis, some workloads appear in more than one validation set. These sets were also used to select the models. For this reason, we report how often each model performed better across our ten splits without treating them as ten independent tests.
+
+\begin{figure*}[tbp]
+\centering
+\includegraphics[width=.83\linewidth]{figures/F06_ten_partition_sensitivity.pdf}
+\caption{Execution-weighted and equal-workload relative LogMAE gains across the ten predefined restricted-population validation partitions, split seeds 20261028 through 20261106. Overlapping selected-validation comparisons are exploratory, not independent test replications. The highlighted partition exhibits a weighting reversal.}
+\label{figure:4}
+\Description{Execution-weighted and equal-workload relative LogMAE gains across the ten predefined restricted-population validation partitions, split seeds 20261028 through 20261106. Overlapping selected-validation comparisons are exploratory, not independent test replications. The highlighted partition exhibits a weighting reversal.}
+\end{figure*}
+
+Of the ten comparisons shown in Figure~\ref{figure:4}, the result for split seed 20261102 was particularly interesting. Adding workload type increased execution-weighted LogMAE by 2.02\%, yet the same model had a 0.98\% lower LogMAE when each workload was given equal weight.
+
+Unlike the comparison in Section~\ref{section:5.2}, where different workloads were used for training and validation, neither model was retrained for this comparison. The predictions, actual durations and workloads remained the same. Figure~\ref{figure:5} shows how changing the weights assigned to these errors was enough to change which of the two models had the lower LogMAE.
+
+\begin{figure*}[tbp]
+\centering
+\includegraphics[width=.83\linewidth]{figures/F07_weighting_reversal.pdf}
+\caption{Weighting reversal on restricted-population split 20261102 with fixed predictions. (a) The most frequent 1\% of workloads contribute \ensuremath{-}0.011785 and the remaining workloads contribute \ensuremath{-}0.004378, using the full validation-execution denominator. (b) Gains are \ensuremath{-}0.016163 under execution weighting and +0.007848 under equal-workload weighting. Gains are M0 minus M1 in LogMAE units. M0 uses R+P+A and M1 adds workload type.}
+\label{figure:5}
+\Description{Two horizontal bar charts for split 20261102. In panel (a), both bars extend left of zero. The most frequent 1\% of workloads contribute minus 0.011785 and all other workloads contribute minus 0.004378. In panel (b), the execution-weighted gain of minus 0.016163 favors M0, while the equal-workload gain of plus 0.007848 favors M1. Both panels use the same predictions.}
+\end{figure*}
+
+The concentration of executions observed in Section~\ref{section:5.3} was also present in these ten partitions. Depending on the split seed, the most frequently executed 1\% of workloads accounted for approximately 58.52\% to 68.33\% of all validation executions.
+
+Across the ten partitions, adding workload type generally produced larger improvements when errors were averaged across workloads. However, the result for split seed 20261102 shows that the choice between the two metrics can affect more than just the size of the reported improvement. Even when comparing the same predictions, the model favored by one metric may not be the model favored by the other.
+
+\section{Discussion}\label{section:6}
+
+\subsection{Incremental Value Is Conditional on Baseline Information}\label{section:6.1}
+
+Had we stopped at the resource-only baseline in our first experiment, the reported improvement from adding workload type would have been 10.95\%. It was only after including priority and application/model information that we saw how much smaller this improvement could be. Some of the information provided by workload type may already be present in these features, although it is difficult to determine from our experiments how much information they share.
+
+Even with the small improvement in LogMAE under R+P+A, the errors measured in hours increased across all three fitting seeds. The confidence intervals for the LogMAE improvements also included zero, leaving us uncertain about the benefit of adding workload type under this baseline.
+
+Another interesting observation came from examining the errors by execution duration. Nearly 80\% of our test executions lasted less than six hours. Both duration groups within this range had higher average LogMAE after workload type was added, despite the reduction in LogMAE across the entire test set. Had we reported only the overall error, this behavior would have gone unnoticed.
+
+\subsection{Partition Sensitivity and Weighting Sensitivity Are Distinct}\label{section:6.2}
+
+The improvement of 1.05\% in our first experiment was obtained using a fixed set of test workloads. At that point, we did not know whether a similar improvement would be observed with a different set of workloads. The results in Table~\ref{table:partitions} gave us a reason to question this. Both partitions kept workloads separate between training and validation, yet the model with workload type performed worse under split seed 20261020.
+
+It is difficult to explain this result using the selected number of boosting rounds alone. Changing the split seed also changed the workloads that the models learned from and those used to measure their errors. Our second experiment does not separate the effects of these changes.
+
+The third experiment gave us an opportunity to examine the errors without changing the fitted models. In our validation partitions, some workloads appeared far more frequently than others. As a result, a workload with thousands of executions contributed thousands of individual errors to the execution-weighted LogMAE. A workload that appeared only once contributed a single error. Under equal-workload LogMAE, both workloads contribute equally after their individual errors are averaged.
+
+The two metrics describe different aspects of model performance~\cite{ref15}. In our case, this difference became particularly apparent under split seed 20261102. The model with workload type had a higher error when measured across executions but a lower error when measured across workloads. Both results came from the same set of predictions.
+
+The frequency analysis in Section~\ref{section:5.3} also showed that the most frequently executed workloads were responsible for only part of the difference in LogMAE. Execution frequency helps explain why the way we average errors matters in our dataset, but it does not explain why certain workloads were predicted more accurately than others.
+
+\subsection{Implications for Interpreting Metadata Evaluations}\label{section:6.3}
+
+Looking back at our three experiments, the conclusion about workload type would have been quite different depending on where we ended the investigation. The resource-only baseline gave a considerably larger improvement than R+P+A. Even under R+P+A, the results varied when different workloads were used for training and validation.
+
+Repeating the first experiment with different fitting seeds was useful, but all three models were still evaluated on the same test workloads. It was not until the second experiment that we observed how differently workload type could perform under another partition. For studies using datasets similar to ours, reporting results from multiple workload partitions may provide a better understanding of how dependent an improvement is on the chosen split.
+
+The way prediction errors are averaged also deserves attention. Given the uneven distribution of executions across workloads in our dataset, reporting only execution-weighted LogMAE would have left out the differences observed under equal-workload LogMAE. Reporting both gives the reader a better understanding of where the improvement comes from and how it depends on the frequency of workloads.
+
+Whether these differences in prediction errors would affect scheduling decisions is a question that remains open in our study, as discussed in Section~\ref{section:7.3}.
+
+\section{Limitations and Threats to Validity}\label{section:7}
+
+\subsection{Data Scope and Feature Availability}\label{section:7.1}
+
+Only 11.62\% of the records in the Alibaba ASI GPU Cluster Trace met the conditions described in Section~\ref{section:4}. Records without valid workload identifiers could not be used in our workload-disjoint experiments or in the calculation of equal-workload LogMAE. Although these conditions were necessary for our analysis, a large portion of the original dataset was left out.
+
+We did not compare the distributions of execution durations or other features between the retained and excluded records. As a result, we do not know how different the excluded records are from those used in our experiments. The results may also differ in other GPU clusters where the workloads and their execution frequencies are different.
+
+Another limitation concerns the information recorded in the trace. The exact meaning of the recorded execution durations and whether workload-type information would be available before an execution begins have not been fully verified.
+
+\subsection{Experimental Design and Statistical Inference}\label{section:7.2}
+
+The first experiment is the only one in which we evaluated the models on a held-out test set. The second and third experiments were developed based on what we observed in the earlier experiments and used validation data that was also used to select the models.
+
+Although the ten split seeds in the third experiment were fixed beforehand, a workload appearing in one validation set could also appear in another. The ten comparisons are therefore not independent of one another.
+
+The bootstrap confidence intervals reported in Section~\ref{section:5.1} were calculated using predictions from models that had already been fitted. They account for uncertainty when resampling workloads from our test set, but they do not tell us how the results might change if the models were trained on a different set of workloads or selected using a different procedure.
+
+\subsection{Model Generalizability and Operational Relevance}\label{section:7.3}
+
+All three experiments were conducted using LightGBM. It remains unclear whether other regression models would respond similarly to the addition of workload type. Our comparisons also did not include a simple reference predictor, such as one that predicts the median duration of the training set for every execution. Consequently, the results do not show how much better our fitted models perform compared to such a predictor.
+
+We also did not evaluate the models as part of a GPU scheduling system. Whether a reduction in LogMAE would lead to better scheduling decisions is something that cannot be determined from our experiments. Answering this question would require verifying which features are available at the time of scheduling and measuring the outcomes of scheduling decisions made using the predicted durations.
+
+\section{Conclusion and Future Work}\label{section:8}
+
+\subsection{Conclusion}\label{section:8.1}
+
+In this study, we examined how much workload-type information contributes to execution-duration prediction using the Alibaba ASI GPU Cluster Trace. Our initial comparison showed a considerable reduction in LogMAE when workload type was added to a model trained using resource information alone. This improvement became smaller as priority and application/model information were included in the baseline.
+
+Under R+P+A, the average improvement in LogMAE was only 1.05\%. The confidence intervals included zero and the errors measured in hours increased across all three fitting seeds. We also found that the two duration groups below six hours had higher average LogMAE despite the improvement across the entire test set.
+
+The subsequent experiments showed that the comparison between models with and without workload type also depended on which workloads were used for training and validation. In one of the ten partitions from our final experiment, even changing how the errors were averaged was enough to reverse the ranking of the two models without changing their predictions.
+
+What we take away from these experiments is that the usefulness of workload type cannot be described by a single percentage improvement. In our study, that improvement depended on what information the baseline already had, which workloads were used in the comparison and how their prediction errors were averaged.
+
+\subsection{Future Work}\label{section:8.2}
+
+One question that remains unanswered is why workload type helps the model predict certain workloads more accurately while increasing the errors for others. Further investigation could examine how workload type relates to the resource, priority and application/model features used in our experiments.
+
+It would also be useful to repeat these comparisons using other regression models and traces from different GPU clusters to see whether the patterns observed in our experiments are present elsewhere.
+
+A further direction would be to examine which of the recorded features are available when scheduling decisions are made and whether using the predicted durations leads to better scheduling outcomes.
+
+\FloatBarrier
+\section*{Declaration}
+ChatGPT and Codex (OpenAI) were used to assist with data preprocessing, boilerplate code development, debugging and manuscript organization. Grammarly was used for grammar and language refinement. The author reviewed the outputs and takes full responsibility for the methodology, results and content of this manuscript.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+\onecolumn
+\appendix
+\renewcommand{\thetable}{\thesection.\arabic{table}}
+\renewcommand{\thefigure}{\thesection.\arabic{figure}}
+\renewcommand{\theequation}{\thesection.\arabic{equation}}
+\FloatBarrier
+\input{appendices/appendix_A.tex}
+\FloatBarrier
+\input{appendices/appendix_B.tex}
+\FloatBarrier
+\input{appendices/appendix_C.tex}
+\FloatBarrier
+\input{appendices/appendix_D.tex}
+\FloatBarrier
+\input{appendices/appendix_E.tex}
+\FloatBarrier
+\input{appendices/appendix_F.tex}
+\FloatBarrier
+\input{appendices/appendix_G.tex}
+\end{document}

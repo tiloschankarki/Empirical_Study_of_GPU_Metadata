@@ -1,0 +1,367 @@
+\section{Model Configuration and Training}\label{app:B}
+
+\setcounter{table}{0}
+\setcounter{figure}{0}
+
+\setcounter{equation}{0}
+
+\subsection{Predictors and encoding}\label{app:B.1}
+
+\begin{table}[!htbp]
+
+\centering
+
+\footnotesize
+
+\setlength{\tabcolsep}{4pt}
+
+\caption{Feature groups.}\label{tab:B.1}
+
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+
+\toprule
+
+Group & Fields & Representation \\
+
+\midrule
+
+R & \path|gpu_request|; \path|gpu_spec_public| & Numeric float64; native categorical \\
+
+P & \path|priority_class| & Native categorical \\
+
+A & \path|model_type_public|; \path|is_genai_request| & Both native categorical \\
+
+O & \path|job_type_public| & Native categorical \\
+
+\bottomrule
+
+\end{tabularx}
+
+\par\smallskip\begin{minipage}{\textwidth}\footnotesize The primary study compares R with R+O, R+P with R+P+O and R+P+A with R+P+A+O. The later validation analyses use the last pair.\end{minipage}
+
+\end{table}
+
+Categorical values are encoded using the training partition for each feature
+configuration. After missing values are removed, the remaining values are
+converted to strings, sorted and assigned zero-based integer codes. The same
+mapping is then applied to the validation and test partitions. Missing and
+unseen categories receive code \(-1\). Categorical columns are stored as int32
+and passed to LightGBM as native categorical features, including
+\path|is_genai_request|. Numeric predictors use float64, with missing values
+represented by NaN.
+
+Workload IDs and source-row numbers are used for partitioning and matching
+predictions, not as model inputs. Recorded durations, scheduling/readiness
+delays and statuses, server IDs and pod IDs are also excluded. Neither target
+encoding nor lifecycle-derived encoding is used. The study does not establish
+whether each recorded feature would be available when a scheduler makes a
+prediction.
+
+\subsection{Training settings and candidate grid}\label{app:B.2}
+
+Models use the native LightGBM training interface with \path|regression_l1|
+objective and \path|l1| validation metric on \path|log1p(duration_hours)|. All
+reported fits use CPU execution with two LightGBM threads.
+Table~\ref{tab:appendix_B-extra-1} lists the explicitly configured settings.
+Other parameters were not explicitly configured.
+
+\begin{table}[!htbp]
+
+\centering
+
+\footnotesize
+
+\setlength{\tabcolsep}{4pt}
+
+\caption{Training settings.}\label{tab:appendix_B-extra-1}
+
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+
+\toprule
+
+Setting & Value \\
+
+\midrule
+
+\path|objective| & regression\_l1 \\
+
+\path|metric| & l1 \\
+
+\path|learning_rate| & 0.05 \\
+
+\path|bagging_fraction| & 0.8 \\
+
+\path|bagging_freq| & 1 \\
+
+\path|verbosity| & -1 \\
+
+\path|num_threads| & 2 \\
+
+\path|deterministic| & true \\
+
+\path|force_col_wise| & true \\
+
+\path|feature_pre_filter| & false \\
+
+Maximum boosting rounds & 200 \\
+
+Early-stopping patience & 30 \\
+
+Selection criterion & Execution-weighted validation LogMAE \\
+
+Tie-break & Lowest candidate ID \\
+
+\bottomrule
+
+\end{tabularx}
+
+\end{table}
+
+For each fit, \path|seed|, \path|bagging_seed|, \path|feature_fraction_seed|
+and \path|data_random_seed| are all set to its fitting seed. Training stops
+after 30 rounds without validation improvement or reaches the 200-round limit.
+The selected model uses the iteration with the lowest validation error. A
+retained count of 200 means that training reached the round limit; it does not
+establish convergence.
+
+\begin{table}[!htbp]
+
+\centering
+
+\footnotesize
+
+\setlength{\tabcolsep}{4pt}
+
+\caption{The 12-candidate hyperparameter grid.}\label{tab:B.2}
+
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+
+\toprule
+
+Candidate ID & num\_leaves & min\_data\_in\_leaf & feature\_fraction \\
+
+\midrule
+
+1 & 15 & 20 & 0.8 \\
+
+2 & 15 & 20 & 1.0 \\
+
+3 & 15 & 100 & 0.8 \\
+
+4 & 15 & 100 & 1.0 \\
+
+5 & 31 & 20 & 0.8 \\
+
+6 & 31 & 20 & 1.0 \\
+
+7 & 31 & 100 & 0.8 \\
+
+8 & 31 & 100 & 1.0 \\
+
+9 & 63 & 20 & 0.8 \\
+
+10 & 63 & 20 & 1.0 \\
+
+11 & 63 & 100 & 0.8 \\
+
+12 & 63 & 100 & 1.0 \\
+
+\bottomrule
+
+\end{tabularx}
+
+\par\smallskip\begin{minipage}{\textwidth}\footnotesize Each feature configuration uses the same candidate list.\end{minipage}
+
+\end{table}
+
+Experiment 1 uses split seed 20260927 and fitting seeds 20260927, 20260928 and
+20260929. For each feature configuration and fitting seed, the candidate with
+the lowest execution-weighted validation LogMAE is selected. Exact ties are
+resolved using the lowest candidate ID. Selection is completed before test
+evaluation, and the selected model is not retrained on the combined training
+and validation data. Equal-workload errors are calculated afterwards and do
+not affect training or model selection.
+
+\subsection{Selected configurations and retained boosting rounds}\label{app:B.3}
+
+\begin{table}[!htbp]
+
+\centering
+
+\footnotesize
+
+\setlength{\tabcolsep}{4pt}
+
+\caption{Primary-population selections.}\label{tab:B.3}
+
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+
+\toprule
+
+Configuration & Fitting seed 20260927 & 20260928 & 20260929 \\
+
+\midrule
+
+R & 9 / 26 & 9 / 26 & 9 / 27 \\
+
+R+O & 2 / 75 & 2 / 169 & 2 / 65 \\
+
+R+P & 2 / 194 & 2 / 200 & 2 / 198 \\
+
+R+P+O & 6 / 85 & 6 / 100 & 6 / 86 \\
+
+R+P+A & 10 / 94 & 9 / 200 & 12 / 69 \\
+
+R+P+A+O & 11 / 190 & 11 / 199 & 11 / 200 \\
+
+\bottomrule
+
+\end{tabularx}
+
+\par\smallskip\begin{minipage}{\textwidth}\footnotesize Each cell is ``candidate ID / retained boosting rounds''; candidate IDs map to Table~\ref{tab:B.2}. \end{minipage}
+
+\end{table}
+
+For the second partition-sensitivity split (20261020), the richer baseline
+selects candidate 2 with 141 retained rounds and validation LogMAE
+0.7852658401015193; its augmented counterpart selects candidate 1 with 5
+rounds and validation LogMAE 0.8237959010870514. Both use fitting seed
+20260927. For split 20260927, the corresponding selections are candidates 10
+and 11 with 94 and 190 rounds, respectively (Table~\ref{tab:B.3}). Changing
+the partition also changes the training and validation workloads, so the
+retained rounds alone do not explain the ranking change.
+
+\begin{table}[!htbp]
+
+\centering
+
+\footnotesize
+
+\setlength{\tabcolsep}{4pt}
+
+\caption{Restricted-population selections.}\label{tab:B.4}
+
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+
+\toprule
+
+Split seed & R+P+A & R+P+A+O \\
+
+\midrule
+
+20261028 & 12 / 58 & 7 / 132 \\
+
+20261029 & 6 / 149 & 11 / 42 \\
+
+20261030 & 10 / 51 & 12 / 142 \\
+
+20261031 & 10 / 200 & 11 / 200 \\
+
+20261101 & 2 / 36 & 2 / 1 \\
+
+20261102 & 2 / 23 & 2 / 9 \\
+
+20261103 & 10 / 35 & 9 / 66 \\
+
+20261104 & 10 / 69 & 8 / 200 \\
+
+20261105 & 12 / 175 & 10 / 108 \\
+
+20261106 & 10 / 200 & 5 / 194 \\
+
+\bottomrule
+
+\end{tabularx}
+
+\par\smallskip\begin{minipage}{\textwidth}\footnotesize Both models use fitting seed 20260927. Each cell gives candidate ID / retained rounds. The models are selected by execution-weighted validation LogMAE; equal-workload assessment reuses their predictions.\end{minipage}
+
+\end{table}
+
+The augmented models retain 5 rounds for split 20261020, 1 for split 20261101
+and 9 for split 20261102. These are the iterations with the lowest validation
+error, not the number of rounds allowed for training. A best iteration can
+occur before the 30-round early-stopping patience is exhausted. Per-round
+learning curves are unavailable, so these counts alone do not show
+overfitting, underfitting or training failure. Details that still require
+checking against the executed code are listed in the accompanying
+\path|REPRODUCIBILITY_DETAILS.md|.
+
+The selection records for the 40 models summarized here contain unrounded
+validation LogMAE, candidate IDs, best iterations and both seeds.
+
+Figure~\ref{fig:F09} shows the selected boosting rounds across the ten
+restricted-population partitions and the candidate validation scores for split
+20261101.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/F09_model_selection.pdf}
+\caption{Exploratory restricted-population model-selection diagnostics. (a) Selected boosting rounds across ten validation partitions. (b) All 12 candidate validation losses for each model role in split 20261101, with selected candidates circled. Candidate selection uses execution-weighted validation LogMAE. Selected rounds alone do not establish learning-curve convergence.}
+\label{fig:F09}
+\Description{Panel (a) shows how the selected boosting rounds for M0 and M1 vary across the ten splits. Panel (b) plots execution-weighted validation LogMAE for each of the 12 candidates per model role on split 20261101. Circles identify the selected candidates.}
+\end{figure}
+
+\subsection{Software and execution environments}\label{app:B.4}
+
+The software and platform environments differed by experiment. For the
+restricted study, the table gives the environment recorded at registration.
+
+\begin{table}[!htbp]
+
+\centering
+
+\footnotesize
+
+\setlength{\tabcolsep}{4pt}
+
+\caption{Software and execution environments.}\label{tab:appendix_B-extra-2}
+
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+
+\toprule
+
+Component & Primary held-out run & Second sensitivity split: cloud run & Restricted study: registration environment \\
+
+\midrule
+
+Python & 3.12.10 & 3.13.16 & 3.13.18 \\
+
+Platform & Windows 11, x64 & Linux 6.6.122+, x86\_64, glibc 2.39 & Linux 6.6.159+, x86\_64, glibc 2.39 \\
+
+LightGBM & 4.7.0 & 4.7.0 & 4.7.0 \\
+
+NumPy & 2.5.3 & 2.0.1 & 2.0.1 \\
+
+pandas & 3.0.6 & 2.2.3 & 2.2.3 \\
+
+PyArrow & 25.0.1 & 25.0.1 & 25.0.1 \\
+
+DuckDB & 1.5.5 & 1.5.5 & Not specified in registration package list \\
+
+SciPy & 1.18.1 & 1.15.1 & Not specified in registration package list \\
+
+PyYAML & 6.0.3 & 6.0.2 & Not specified in registration package list \\
+
+psutil & Not listed in primary runtime pins & Not reported for this run & 6.1.1 \\
+
+\bottomrule
+
+\end{tabularx}
+
+\end{table}
+
+Additional dependency versions, hardware records and resource limits are
+listed in \path|REPRODUCIBILITY_DETAILS.md|. The restricted-study column
+describes the environment recorded when its protocol was fixed, rather than a
+complete environment record for every worker.
+
+\subsection{Reproducing the models}\label{app:B.5}
+
+Refitting requires the training data, category mappings, seeds and
+model-selection procedure described above. Deterministic settings do not
+guarantee identical results across platforms. File fingerprints and
+implementation checks are recorded separately in
+\path|REPRODUCIBILITY_DETAILS.md|.
+
+Appendix~\ref{app:G} describes the inputs required for independent
+reproduction.

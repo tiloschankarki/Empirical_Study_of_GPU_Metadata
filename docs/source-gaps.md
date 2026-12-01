@@ -1,11 +1,13 @@
 # Source availability and reproduction limits
 
+See [the recovery update](reproduction.md) for evidence recovered after the organization audit below.
+
 ## Recovered and verified in this pass
 
 - Experiment 1's original checkpoint package, scripts/tests, protocol and historical engineering records were recovered from `experiment_1_source.zip`. The original saved results summary was already present and retained.
 - Experiment 2's two original notebooks, cloud runner/pipeline, Dockerfile, requirements, protocol, freeze/selection/candidate records and small execution logs were recovered from `experiment_2_source.zip`. Both source-audit archive copies match the recovered code.
 - Experiment 3's original CPU runner, frozen helpers, supporting source and original protocol were recovered from the full `Experiment3_bundle.zip` and independently matched against `experiment_3_runner_source.zip`. The full bundle checksum matches the saved checksum. The saved registration binds the recovered runner and helper hashes. Original saved report/CSV/registration files match `experiment_3_source.zip`.
-- The preprocessing source snapshot matches the corresponding files in `~/Desktop/asi_dataset` byte-for-byte.
+- The earlier preprocessing snapshot matched the corresponding files in `~/Desktop/asi_dataset` byte-for-byte during the source audit. The [preprocessing methods](preprocessing.md) link to the primary experiment’s retained checkpoint.
 - All three presentation notebooks match the originals' code cells, outputs, execution order/counts and notebook metadata. Added Markdown is distinguishable from the original record.
 
 ## External or missing artifacts

@@ -1,0 +1,253 @@
+\section{Additional Results from Experiment 1}\label{app:C}
+
+\setcounter{table}{0}
+\setcounter{figure}{0}
+
+\setcounter{equation}{0}
+
+\subsection{Comparisons and interpretation}\label{app:C.1}
+
+Experiment 1 compares each baseline model (M0) with a model that also includes
+\path|job_type_public| (M1). The feature groups R, P, A and O are defined in
+Appendix~\ref{app:B}.
+
+The main comparison uses all four eligible workload types. A supplementary
+comparison fits models using only training and offline-inference executions.
+This two-type population is called ``finite'' in the experiment records and
+figures. It differs from the restricted population used in Experiment 3.
+
+All results here use held-out test data and split seed 20260927. The four-type
+comparisons use the same 711,321 executions from 70,705 workloads across
+fitting seeds 20260927--20260929. The separately fitted two-type models use
+577,148 test executions. Model selection uses validation data before test
+evaluation. LogMAE is execution-weighted and positive gains favor M1.
+
+\subsection{Complete control comparisons}\label{app:C.2}
+
+\begin{table}[!htbp]
+
+\centering
+
+\footnotesize
+
+\setlength{\tabcolsep}{4pt}
+
+\caption{Four-type held-out results.}\label{tab:C.1}
+
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+
+\toprule
+
+M0 controls & Fitting seed & M0 LogMAE & M1 LogMAE & Gain & Gain (\%) & 95\% CI (\%) \\
+
+\midrule
+
+R & 20260927 & 0.829185 & 0.738576 & 0.090609 & 10.927 & {[}5.872, 17.692{]} \\
+
+R & 20260928 & 0.829160 & 0.736323 & 0.092838 & 11.197 & {[}6.078, 18.021{]} \\
+
+R & 20260929 & 0.828601 & 0.739617 & 0.088984 & 10.739 & {[}5.837, 17.354{]} \\
+
+R+P & 20260927 & 0.767696 & 0.722023 & 0.045673 & 5.949 & {[}1.184, 13.338{]} \\
+
+R+P & 20260928 & 0.767084 & 0.722254 & 0.044830 & 5.844 & {[}1.027, 13.275{]} \\
+
+R+P & 20260929 & 0.766950 & 0.722099 & 0.044852 & 5.848 & {[}1.098, 13.280{]} \\
+
+R+P+A & 20260927 & 0.726195 & 0.719324 & 0.006871 & 0.946 & {[}-1.156, 2.558{]} \\
+
+R+P+A & 20260928 & 0.724717 & 0.718813 & 0.005904 & 0.815 & {[}-1.324, 2.403{]} \\
+
+R+P+A & 20260929 & 0.727546 & 0.717515 & 0.010030 & 1.379 & {[}-0.755, 3.015{]} \\
+
+\bottomrule
+
+\end{tabularx}
+
+\par\smallskip\begin{minipage}{\textwidth}\footnotesize The confidence intervals are 95\% paired workload-bootstrap intervals for relative LogMAE gain. Losses are dimensionless and percentages use M0 as denominator. Rounding is for display only.\end{minipage}
+
+\end{table}
+
+\begin{table}[!htbp]
+
+\centering
+
+\footnotesize
+
+\setlength{\tabcolsep}{4pt}
+
+\caption{Separately fitted finite-population held-out results.}\label{tab:C.2}
+
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+
+\toprule
+
+M0 controls & Fitting seed & M0 LogMAE & M1 LogMAE & Gain & Gain (\%) & 95\% CI (\%) \\
+
+\midrule
+
+R & 20260927 & 0.651313 & 0.643147 & 0.008166 & 1.254 & {[}0.682, 1.833{]} \\
+
+R & 20260928 & 0.651304 & 0.643159 & 0.008145 & 1.251 & {[}0.681, 1.828{]} \\
+
+R & 20260929 & 0.651307 & 0.643339 & 0.007968 & 1.223 & {[}0.644, 1.783{]} \\
+
+R+P & 20260927 & 0.634900 & 0.629229 & 0.005671 & 0.893 & {[}0.530, 1.248{]} \\
+
+R+P & 20260928 & 0.634885 & 0.629227 & 0.005658 & 0.891 & {[}0.527, 1.248{]} \\
+
+R+P & 20260929 & 0.634870 & 0.629238 & 0.005632 & 0.887 & {[}0.520, 1.241{]} \\
+
+R+P+A & 20260927 & 0.626713 & 0.624741 & 0.001973 & 0.315 & {[}0.182, 0.442{]} \\
+
+R+P+A & 20260928 & 0.628609 & 0.624667 & 0.003941 & 0.627 & {[}0.322, 0.943{]} \\
+
+R+P+A & 20260929 & 0.628681 & 0.626730 & 0.001951 & 0.310 & {[}0.184, 0.438{]} \\
+
+\bottomrule
+
+\end{tabularx}
+
+\par\smallskip\begin{minipage}{\textwidth}\footnotesize These models are fitted and selected within the two-type population; they are not four-type models evaluated on a finite subset. Interval construction and sign convention match Table~\ref{tab:C.1}.\end{minipage}
+
+\end{table}
+
+Adding O yields gains of 10.739--11.197\% under R, 5.844--5.949\% under R+P
+and 0.815--1.379\% under R+P+A in the four-type population. The richer-control
+intervals all span zero, whereas the R and R+P intervals are positive. The
+benefit becomes smaller as more features are included in the baseline. All
+three fitting seeds use the same test workloads, so these results describe
+fitting variability within one partition.
+
+For the separately fitted two-type models, all displayed intervals are
+positive. Under R+P+A, the gains are 0.315\%, 0.627\% and 0.310\%. A different
+comparison evaluates the four-type models on training and offline-inference
+test executions only. That comparison gives gains of 1.040\%, 1.075\% and
+1.122\% for fitting seeds 20260927--20260929. These subset results should be
+kept separate from the models fitted within the two-type population in
+Table~\ref{tab:C.2}. Their subset losses and confidence intervals are
+unavailable.
+
+\subsection{Supplementary metrics and duration strata}\label{app:C.3}
+
+\begin{table}[!htbp]
+
+\centering
+
+\footnotesize
+
+\setlength{\tabcolsep}{4pt}
+
+\caption{Richer-control held-out duration and rank metrics.}\label{tab:C.3}
+
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+
+\toprule
+
+Population/models & Fitting seed & Duration MAE (h) & Median AE (h) & Spearman \\
+
+\midrule
+
+Four-type & 20260927 & 15.484 / 15.668 & 0.875204 / 0.877778 & 0.500421 / 0.515512 \\
+
+Four-type & 20260928 & 15.455 / 15.651 & 0.876063 / 0.877778 & 0.501191 / 0.515868 \\
+
+Four-type & 20260929 & 15.490 / 15.569 & 0.872020 / 0.877778 & 0.501528 / 0.516791 \\
+
+Finite fitted & 20260927 & 3.431 / 3.428 & 0.848271 / 0.855555 & 0.366415 / 0.369833 \\
+
+Finite fitted & 20260928 & 3.437 / 3.427 & 0.838904 / 0.851796 & 0.365856 / 0.369229 \\
+
+Finite fitted & 20260929 & 3.438 / 3.434 & 0.838895 / 0.844444 & 0.365737 / 0.371408 \\
+
+\bottomrule
+
+\end{tabularx}
+
+\par\smallskip\begin{minipage}{\textwidth}\footnotesize Each pair is M0 / M1. Duration MAE and median absolute error are in hours. The rank column reports the Spearman rank correlation.\end{minipage}
+
+\end{table}
+
+The augmented four-type models have lower LogMAE and higher rank correlation
+but higher original-duration MAE and median absolute error in all three
+fitting seeds. Finite-model duration MAE decreases slightly while median
+absolute error increases. The metrics therefore give different views of
+prediction error. Spearman correlation uses the log-transformed target and raw
+log predictions. Errors in hours use the nonnegative inverse transformation in
+Appendix~\ref{app:F}.
+
+\begin{table}[!htbp]
+
+\centering
+
+\footnotesize
+
+\setlength{\tabcolsep}{4pt}
+
+\caption{Richer-control relative LogMAE gains by observed test duration (\%).}\label{tab:C.4}
+
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+
+\toprule
+
+Population/models & Duration bin & Test executions & 20260927 & 20260928 & 20260929 \\
+
+\midrule
+
+Four-type & \textless1 hour & 354,126 & -7.638 & -7.427 & -6.885 \\
+
+Four-type & 1--6 hours & 217,286 & -1.577 & -0.618 & -2.427 \\
+
+Four-type & 6--24 hours & 91,428 & 1.026 & 0.915 & 1.515 \\
+
+Four-type & 1--3 days & 21,380 & 7.803 & 7.585 & 8.417 \\
+
+Four-type & 3--7 days & 12,903 & 16.505 & 14.898 & 17.614 \\
+
+Four-type & 7--14 days & 5,040 & 10.622 & 8.709 & 11.791 \\
+
+Four-type & 14--28 days & 5,889 & 14.134 & 12.069 & 15.015 \\
+
+Four-type & \(\geq 28\) days & 3,269 & 8.961 & 7.538 & 9.929 \\
+
+Finite fitted & \textless1 hour & 277,739 & -0.140 & -2.880 & 0.196 \\
+
+Finite fitted & 1--6 hours & 206,203 & 0.172 & 0.191 & 0.465 \\
+
+Finite fitted & 6--24 hours & 77,642 & 0.735 & 3.311 & 0.292 \\
+
+Finite fitted & 1--3 days & 13,063 & 0.527 & 2.215 & 0.280 \\
+
+Finite fitted & 3--7 days & 2,103 & 0.567 & 1.372 & 0.345 \\
+
+Finite fitted & 7--14 days & 312 & 0.535 & 0.764 & 0.545 \\
+
+Finite fitted & 14--28 days & 72 & 0.683 & 0.422 & 0.349 \\
+
+Finite fitted & \(\geq 28\) days & 14 & 0.423 & 0.503 & 0.505 \\
+
+\bottomrule
+
+\end{tabularx}
+
+\par\smallskip\begin{minipage}{\textwidth}\footnotesize The columns vary fitting seed. Bins are left-closed and right-open, with the last bin unbounded. Counts are executions, not independent workloads. These descriptive strata have no bin-specific uncertainty intervals.\end{minipage}
+
+\end{table}
+
+For the four-type models, adding workload type lowers average LogMAE in every
+bin from six hours upward but increases it in both shorter bins. The longest
+three bins for the separately fitted two-type models contain only 312, 72 and
+14 executions. No bin-specific confidence intervals were calculated, so
+results for these small groups should be interpreted cautiously. The bins use
+observed durations to summarize saved predictions; they are not input features
+and no separate models are fitted for them.
+
+Figure~\ref{fig:F03} presents the duration-stratified held-out comparisons.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/F03_duration_strata.pdf}
+\caption{Richer-control duration-stratified held-out relative LogMAE gains across three fitting seeds. Left: four-type population; right: separately fitted finite-population models. Strata use observed test durations and are descriptive; the longest finite-population bins have limited execution support (Table~\ref{tab:C.4}).}
+\label{fig:F03}
+\Description{Richer-control duration-stratified held-out relative LogMAE gains across three fitting seeds. Left: four-type population; right: separately fitted finite-population models. Strata use observed test durations and are descriptive; the longest finite-population bins have limited execution support (Table~\ref{tab:C.4}).}
+\end{figure}

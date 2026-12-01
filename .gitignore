@@ -56,3 +56,9 @@ cloud-results/
 cloud-logs/
 !experiments/experiment-2/provenance/cloud-logs/
 !experiments/experiment-2/provenance/cloud-logs/**
+
+# Compact original Experiment 3 workload-loss summaries for the attribution rerun
+!/experiments/experiment-3/reproduction/inputs/*/SUMMARY/validation_workload_loss_sums.parquet
+
+# Keep Finder metadata ignored inside retained result directories.
+.DS_Store

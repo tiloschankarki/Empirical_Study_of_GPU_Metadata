@@ -1,0 +1,392 @@
+%%% -*-BibTeX-*-
+%%% Do NOT edit. File created by BibTeX with style
+%%% ACM-Reference-Format-Journals [18-Jan-2012].
+
+\begin{thebibliography}{21}
+
+%%% ====================================================================
+%%% NOTE TO THE USER: you can override these defaults by providing
+%%% customized versions of any of these macros before the \bibliography
+%%% command.  Each of them MUST provide its own final punctuation,
+%%% except for \shownote{}, \showDOI{}, and \showURL{}.  The latter two
+%%% do not use final punctuation, in order to avoid confusing it with
+%%% the Web address.
+%%%
+%%% To suppress output of a particular field, define its macro to expand
+%%% to an empty string, or better, \unskip, like this:
+%%%
+%%% \newcommand{\showDOI}[1]{\unskip}   % LaTeX syntax
+%%%
+%%% \def \showDOI #1{\unskip}           % plain TeX syntax
+%%%
+%%% ====================================================================
+
+\ifx \showCODEN    \undefined \def \showCODEN     #1{\unskip}     \fi
+\ifx \showDOI      \undefined \def \showDOI       #1{#1}\fi
+\ifx \showISBNx    \undefined \def \showISBNx     #1{\unskip}     \fi
+\ifx \showISBNxiii \undefined \def \showISBNxiii  #1{\unskip}     \fi
+\ifx \showISSN     \undefined \def \showISSN      #1{\unskip}     \fi
+\ifx \showLCCN     \undefined \def \showLCCN      #1{\unskip}     \fi
+\ifx \shownote     \undefined \def \shownote      #1{#1}          \fi
+\ifx \showarticletitle \undefined \def \showarticletitle #1{#1}   \fi
+\ifx \showURL      \undefined \def \showURL       {\relax}        \fi
+% The following commands are used for tagged output and should be
+% invisible to TeX
+\providecommand\bibfield[2]{#2}
+\providecommand\bibinfo[2]{#2}
+\providecommand\natexlab[1]{#1}
+\providecommand\showeprint[2][]{arXiv:#2}
+
+\bibitem[{Alibaba ClusterData contributors}(2026)]%
+        {ref16}
+\bibfield{author}{\bibinfo{person}{{Alibaba ClusterData contributors}}.}
+  \bibinfo{year}{2026}\natexlab{}.
+\newblock \bibinfo{title}{{Alibaba Cluster Trace GPU v2026 Public Fact Table
+  Schema}}.
+\newblock
+\newblock
+\urldef\tempurl%
+\url{https://github.com/alibaba/clusterdata/blob/master/cluster-trace-gpu-v2026/docs/schema.md}
+\showURL{%
+\tempurl}
+\newblock
+\shownote{Official dataset documentation. Accessed 15 November 2026}.
+
+
+\bibitem[Bouthillier et~al\mbox{.}(2021)]%
+        {ref12}
+\bibfield{author}{\bibinfo{person}{Xavier Bouthillier}, \bibinfo{person}{Pierre
+  Delaunay}, \bibinfo{person}{Mirko Bronzi}, \bibinfo{person}{Assya Trofimov},
+  \bibinfo{person}{Brennan Nichyporuk}, \bibinfo{person}{Justin Szeto},
+  \bibinfo{person}{Naz Sepah}, \bibinfo{person}{Edward Raff},
+  \bibinfo{person}{Kanika Madan}, \bibinfo{person}{Vikram Voleti},
+  \bibinfo{person}{Samira~Ebrahimi Kahou}, \bibinfo{person}{Vincent Michalski},
+  \bibinfo{person}{Dmitriy Serdyuk}, \bibinfo{person}{Tal Arbel},
+  \bibinfo{person}{Chris Pal}, \bibinfo{person}{Gaël Varoquaux}, {and}
+  \bibinfo{person}{Pascal Vincent}.} \bibinfo{year}{2021}\natexlab{}.
+\newblock \showarticletitle{{Accounting for Variance in Machine Learning
+  Benchmarks}}. In \bibinfo{booktitle}{\emph{Proceedings of Machine Learning
+  and Systems}}.
+\newblock
+\urldef\tempurl%
+\url{https://proceedings.mlsys.org/paper_files/paper/2021/hash/0184b0cd3cfb185989f858a1d9f5c1eb-Abstract.html}
+\showURL{%
+\tempurl}
+
+
+\bibitem[Deen and de~Rooij(2020)]%
+        {ref21}
+\bibfield{author}{\bibinfo{person}{Mathijs Deen} {and} \bibinfo{person}{Mark de
+  Rooij}.} \bibinfo{year}{2020}\natexlab{}.
+\newblock \showarticletitle{{ClusterBootstrap: An R package for the analysis of
+  hierarchical data using generalized linear models with the cluster
+  bootstrap}}.
+\newblock \bibinfo{journal}{\emph{Behavior Research Methods}}
+  (\bibinfo{year}{2020}), \bibinfo{pages}{572--590}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.3758/s13428-019-01252-y}
+\showDOI{\tempurl}
+
+
+\bibitem[Field and Welsh(2007)]%
+        {ref20}
+\bibfield{author}{\bibinfo{person}{C.~A. Field} {and} \bibinfo{person}{A.~H.
+  Welsh}.} \bibinfo{year}{2007}\natexlab{}.
+\newblock \showarticletitle{{Bootstrapping clustered data}}.
+\newblock \bibinfo{journal}{\emph{Journal of the Royal Statistical Society
+  Series B Statistical Methodology}} (\bibinfo{year}{2007}),
+  \bibinfo{pages}{369--390}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1111/j.1467-9868.2007.00593.x}
+\showDOI{\tempurl}
+
+
+\bibitem[Gorman and Bedrick(2019)]%
+        {ref11}
+\bibfield{author}{\bibinfo{person}{Kyle Gorman} {and} \bibinfo{person}{Steven
+  Bedrick}.} \bibinfo{year}{2019}\natexlab{}.
+\newblock \showarticletitle{{We Need to Talk about Standard Splits}}. In
+  \bibinfo{booktitle}{\emph{Proceedings of the 57th Annual Meeting of the
+  Association for Computational Linguistics}}. \bibinfo{pages}{2786--2791}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.18653/v1/P19-1267}
+\showDOI{\tempurl}
+
+
+\bibitem[Hu et~al\mbox{.}(2021)]%
+        {ref2}
+\bibfield{author}{\bibinfo{person}{Qinghao Hu}, \bibinfo{person}{Peng Sun},
+  \bibinfo{person}{Shengen Yan}, \bibinfo{person}{Yonggang Wen}, {and}
+  \bibinfo{person}{Tianwei Zhang}.} \bibinfo{year}{2021}\natexlab{}.
+\newblock \showarticletitle{{Characterization and Prediction of Deep Learning
+  Workloads in Large-Scale GPU Datacenters}}. In
+  \bibinfo{booktitle}{\emph{International Conference for High Performance
+  Computing, Networking, Storage and Analysis}}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1145/3458817.3476223}
+\showDOI{\tempurl}
+
+
+\bibitem[Hu et~al\mbox{.}(2024)]%
+        {ref4}
+\bibfield{author}{\bibinfo{person}{Qinghao Hu}, \bibinfo{person}{Zhisheng Ye},
+  \bibinfo{person}{Zerui Wang}, \bibinfo{person}{Guoteng Wang},
+  \bibinfo{person}{Meng Zhang}, \bibinfo{person}{Qiaoling Chen},
+  \bibinfo{person}{Peng Sun}, \bibinfo{person}{Dahua Lin},
+  \bibinfo{person}{Xiaolin Wang}, \bibinfo{person}{Yingwei Luo},
+  \bibinfo{person}{Yonggang Wen}, {and} \bibinfo{person}{Tianwei Zhang}.}
+  \bibinfo{year}{2024}\natexlab{}.
+\newblock \showarticletitle{{Characterization of Large Language Model
+  Development in the Datacenter}}. In \bibinfo{booktitle}{\emph{21st USENIX
+  Symposium on Networked Systems Design and Implementation}}.
+  \bibinfo{pages}{709--729}.
+\newblock
+\urldef\tempurl%
+\url{https://www.usenix.org/conference/nsdi24/presentation/hu}
+\showURL{%
+\tempurl}
+
+
+\bibitem[Hu et~al\mbox{.}(2023)]%
+        {ref6}
+\bibfield{author}{\bibinfo{person}{Qinghao Hu}, \bibinfo{person}{Meng Zhang},
+  \bibinfo{person}{Peng Sun}, \bibinfo{person}{Yonggang Wen}, {and}
+  \bibinfo{person}{Tianwei Zhang}.} \bibinfo{year}{2023}\natexlab{}.
+\newblock \showarticletitle{{Lucid: A Non-intrusive, Scalable and Interpretable
+  Scheduler for Deep Learning Training Jobs}}. In
+  \bibinfo{booktitle}{\emph{Proceedings of the 28th ACM International
+  Conference on Architectural Support for Programming Languages and Operating
+  Systems, Volume 2}}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1145/3575693.3575705}
+\showDOI{\tempurl}
+
+
+\bibitem[Jeon et~al\mbox{.}(2019)]%
+        {ref1}
+\bibfield{author}{\bibinfo{person}{Myeongjae Jeon}, \bibinfo{person}{Shivaram
+  Venkataraman}, \bibinfo{person}{Amar Phanishayee}, \bibinfo{person}{Junjie
+  Qian}, \bibinfo{person}{Wencong Xiao}, {and} \bibinfo{person}{Fan Yang}.}
+  \bibinfo{year}{2019}\natexlab{}.
+\newblock \showarticletitle{{Analysis of Large-Scale Multi-Tenant GPU Clusters
+  for DNN Training Workloads}}. In \bibinfo{booktitle}{\emph{2019 USENIX Annual
+  Technical Conference}}. \bibinfo{pages}{947--960}.
+\newblock
+\urldef\tempurl%
+\url{https://www.usenix.org/conference/atc19/presentation/jeon}
+\showURL{%
+\tempurl}
+
+
+\bibitem[Jiang et~al\mbox{.}(2026)]%
+        {ref9}
+\bibfield{author}{\bibinfo{person}{Zhiyun Jiang}, \bibinfo{person}{Tianming
+  Zhao}, \bibinfo{person}{Chunqiu Xia}, {and} \bibinfo{person}{Albert~Y.
+  Zomaya}.} \bibinfo{year}{2026}\natexlab{}.
+\newblock \showarticletitle{{ATLAS: Alibaba Dataset and Benchmark for
+  Learning-Augmented Scheduling}}. In \bibinfo{booktitle}{\emph{International
+  Conference on Learning Representations}}.
+\newblock
+\urldef\tempurl%
+\url{https://openreview.net/forum?id=QBvxXzHdZx}
+\showURL{%
+\tempurl}
+
+
+\bibitem[Kahan et~al\mbox{.}(2024)]%
+        {ref15}
+\bibfield{author}{\bibinfo{person}{Brennan~C. Kahan}, \bibinfo{person}{Bryan~S.
+  Blette}, \bibinfo{person}{Michael~O. Harhay}, \bibinfo{person}{Scott~D.
+  Halpern}, \bibinfo{person}{Vipul Jairath}, \bibinfo{person}{Andrew Copas},
+  {and} \bibinfo{person}{Fan Li}.} \bibinfo{year}{2024}\natexlab{}.
+\newblock \showarticletitle{{Demystifying estimands in cluster-randomised
+  trials}}.
+\newblock \bibinfo{journal}{\emph{Statistical Methods in Medical Research}}
+  (\bibinfo{year}{2024}), \bibinfo{pages}{1211--1232}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1177/09622802241254197}
+\showDOI{\tempurl}
+
+
+\bibitem[Ke et~al\mbox{.}(2017)]%
+        {ref17}
+\bibfield{author}{\bibinfo{person}{Guolin Ke}, \bibinfo{person}{Qi Meng},
+  \bibinfo{person}{Thomas Finley}, \bibinfo{person}{Taifeng Wang},
+  \bibinfo{person}{Wei Chen}, \bibinfo{person}{Weidong Ma},
+  \bibinfo{person}{Qiwei Ye}, {and} \bibinfo{person}{Tie-Yan Liu}.}
+  \bibinfo{year}{2017}\natexlab{}.
+\newblock \showarticletitle{{LightGBM: A Highly Efficient Gradient Boosting
+  Decision Tree}}. In \bibinfo{booktitle}{\emph{Advances in Neural Information
+  Processing Systems 30}}.
+\newblock
+\urldef\tempurl%
+\url{https://proceedings.neurips.cc/paper/2017/hash/6449f44a102fde848669bdd9eb6b76fa-Abstract.html}
+\showURL{%
+\tempurl}
+\newblock
+\shownote{Accessed 15 November 2026}.
+
+
+\bibitem[Li et~al\mbox{.}(2026)]%
+        {ref5}
+\bibfield{author}{\bibinfo{person}{Suyi Li}, \bibinfo{person}{Lingyun Yang},
+  \bibinfo{person}{Haoxuan Yu}, \bibinfo{person}{Sheng Yao},
+  \bibinfo{person}{Tianyuan Wu}, \bibinfo{person}{Xiaoxiao Jiang},
+  \bibinfo{person}{Hanfeng Lu}, \bibinfo{person}{Kangjin Wang},
+  \bibinfo{person}{Chenhao Wang}, \bibinfo{person}{Shenglin Xu},
+  \bibinfo{person}{Lun Wang}, \bibinfo{person}{Qingyang Duan},
+  \bibinfo{person}{Shenghao Liang}, \bibinfo{person}{Xiu Lin},
+  \bibinfo{person}{Meng Zhang}, \bibinfo{person}{Wenchao Wu},
+  \bibinfo{person}{Yinghao Yu}, \bibinfo{person}{Guodong Yang},
+  \bibinfo{person}{Liping Zhang}, {and} \bibinfo{person}{Wei Wang}.}
+  \bibinfo{year}{2026}\natexlab{}.
+\newblock \showarticletitle{{Heterogeneity at Hyperscale: Characterization and
+  Scheduling of Large Production AI Clusters at Alibaba (Operational
+  Systems)}}. In \bibinfo{booktitle}{\emph{20th USENIX Symposium on Operating
+  Systems Design and Implementation}}. \bibinfo{pages}{2187--2203}.
+\newblock
+\urldef\tempurl%
+\url{https://www.usenix.org/conference/osdi26/presentation/li-suyi}
+\showURL{%
+\tempurl}
+
+
+\bibitem[{LightGBM contributors}(2026a)]%
+        {ref19}
+\bibfield{author}{\bibinfo{person}{{LightGBM contributors}}.}
+  \bibinfo{year}{2026}\natexlab{a}.
+\newblock \bibinfo{title}{{LightGBM Advanced Topics}}.
+\newblock
+\newblock
+\urldef\tempurl%
+\url{https://lightgbm.readthedocs.io/en/stable/Advanced-Topics.html}
+\showURL{%
+\tempurl}
+\newblock
+\shownote{LightGBM documentation. Accessed 15 November 2026}.
+
+
+\bibitem[{LightGBM contributors}(2026b)]%
+        {ref18}
+\bibfield{author}{\bibinfo{person}{{LightGBM contributors}}.}
+  \bibinfo{year}{2026}\natexlab{b}.
+\newblock \bibinfo{title}{{LightGBM Parameters}}.
+\newblock
+\newblock
+\urldef\tempurl%
+\url{https://lightgbm.readthedocs.io/en/stable/Parameters.html}
+\showURL{%
+\tempurl}
+\newblock
+\shownote{LightGBM documentation. Accessed 15 November 2026}.
+
+
+\bibitem[Menear and Duplyakin(2023)]%
+        {ref7}
+\bibfield{author}{\bibinfo{person}{Kevin Menear} {and} \bibinfo{person}{Dmitry
+  Duplyakin}.} \bibinfo{year}{2023}\natexlab{}.
+\newblock \showarticletitle{{Is Knowledge about Running Applications Helping
+  Improve Runtime Prediction of HPC Jobs?}}. In
+  \bibinfo{booktitle}{\emph{Practice and Experience in Advanced Research
+  Computing}}. \bibinfo{pages}{463--465}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1145/3569951.3597558}
+\showDOI{\tempurl}
+
+
+\bibitem[Menear et~al\mbox{.}(2023)]%
+        {ref8}
+\bibfield{author}{\bibinfo{person}{Kevin Menear}, \bibinfo{person}{Ambarish
+  Nag}, \bibinfo{person}{Jordan Perr-Sauer}, \bibinfo{person}{Monte Lunacek},
+  \bibinfo{person}{Kristi Potter}, {and} \bibinfo{person}{Dmitry Duplyakin}.}
+  \bibinfo{year}{2023}\natexlab{}.
+\newblock \showarticletitle{{Mastering HPC Runtime Prediction: From Observing
+  Patterns to a Methodological Approach}}. In
+  \bibinfo{booktitle}{\emph{Practice and Experience in Advanced Research
+  Computing}}. \bibinfo{pages}{75--85}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1145/3569951.3593598}
+\showDOI{\tempurl}
+
+
+\bibitem[Opitz(2024)]%
+        {ref14}
+\bibfield{author}{\bibinfo{person}{Juri Opitz}.}
+  \bibinfo{year}{2024}\natexlab{}.
+\newblock \showarticletitle{{A Closer Look at Classification Evaluation Metrics
+  and a Critical Reflection of Common Evaluation Practice}}.
+\newblock \bibinfo{journal}{\emph{Transactions of the Association for
+  Computational Linguistics}} (\bibinfo{year}{2024}),
+  \bibinfo{pages}{820--836}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1162/tacl_a_00675}
+\showDOI{\tempurl}
+
+
+\bibitem[Roberts et~al\mbox{.}(2017)]%
+        {ref10}
+\bibfield{author}{\bibinfo{person}{David~R. Roberts}, \bibinfo{person}{Volker
+  Bahn}, \bibinfo{person}{Simone Ciuti}, \bibinfo{person}{Mark~S. Boyce},
+  \bibinfo{person}{Jane Elith}, \bibinfo{person}{Gurutzeta Guillera-Arroita},
+  \bibinfo{person}{Severin Hauenstein}, \bibinfo{person}{Jose~J.
+  Lahoz-Monfort}, \bibinfo{person}{Boris Schroeder}, \bibinfo{person}{Wilfried
+  Thuiller}, \bibinfo{person}{David~I. Warton}, \bibinfo{person}{Brendan~A.
+  Wintle}, \bibinfo{person}{Florian Hartig}, {and} \bibinfo{person}{Carsten~F.
+  Dormann}.} \bibinfo{year}{2017}\natexlab{}.
+\newblock \showarticletitle{{Cross-validation strategies for data with
+  temporal, spatial, hierarchical, or phylogenetic structure}}.
+\newblock \bibinfo{journal}{\emph{Ecography}} (\bibinfo{year}{2017}),
+  \bibinfo{pages}{913--929}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1111/ecog.02881}
+\showDOI{\tempurl}
+
+
+\bibitem[Weng et~al\mbox{.}(2022)]%
+        {ref3}
+\bibfield{author}{\bibinfo{person}{Qizhen Weng}, \bibinfo{person}{Wencong
+  Xiao}, \bibinfo{person}{Yinghao Yu}, \bibinfo{person}{Wei Wang},
+  \bibinfo{person}{Cheng Wang}, \bibinfo{person}{Jian He},
+  \bibinfo{person}{Yong Li}, \bibinfo{person}{Liping Zhang},
+  \bibinfo{person}{Wei Lin}, {and} \bibinfo{person}{Yu Ding}.}
+  \bibinfo{year}{2022}\natexlab{}.
+\newblock \showarticletitle{{MLaaS in the Wild: Workload Analysis and
+  Scheduling in Large-Scale Heterogeneous GPU Clusters}}. In
+  \bibinfo{booktitle}{\emph{19th USENIX Symposium on Networked Systems Design
+  and Implementation}}. \bibinfo{pages}{945--960}.
+\newblock
+\urldef\tempurl%
+\url{https://www.usenix.org/conference/nsdi22/presentation/weng}
+\showURL{%
+\tempurl}
+
+
+\bibitem[Xiao et~al\mbox{.}(2026)]%
+        {ref13}
+\bibfield{author}{\bibinfo{person}{Haili Xiao}, \bibinfo{person}{Can Wu},
+  \bibinfo{person}{Shasha Lu}, \bibinfo{person}{Xiaoning Wang},
+  \bibinfo{person}{Yining Zhao}, {and} \bibinfo{person}{Rong He}.}
+  \bibinfo{year}{2026}\natexlab{}.
+\newblock \bibinfo{title}{{TARE: Tail Aware Evaluation of HPC Job Runtime
+  Prediction}}.
+\newblock
+\newblock
+\urldef\tempurl%
+\url{https://arxiv.org/html/2607.04935v1}
+\showURL{%
+\tempurl}
+\newblock
+\shownote{arXiv preprint arXiv:2607.04935v1}.
+
+
+\end{thebibliography}

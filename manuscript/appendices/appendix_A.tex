@@ -1,0 +1,209 @@
+\section{Dataset Preparation}\label{app:A}
+
+\setcounter{table}{0}
+\setcounter{figure}{0}
+\setcounter{equation}{0}
+
+\subsection{Source Dataset}\label{app:A.1}
+
+The dataset used in this study contains 40,522,321 execution records and 14
+fields. It is attributed to the 2026 release of the Alibaba ASI GPU Cluster
+Trace \cite{ref16} based on the accompanying dataset documentation.
+
+Each row is treated as an execution record, while \path|workload_id|
+identifies the workload to which it belongs. A workload may contain multiple
+executions. The input contains 36,685,018 distinct non-null pod identifiers.
+Since pod identifiers can appear in multiple rows, they are not used as unique
+execution identifiers.
+
+No deduplication, sampling, aggregation or outlier removal is performed. The
+original row numbers are retained to match predictions across models and are
+not used as input features.
+
+\subsection{Dataset Filtering}\label{app:A.2}
+
+The dataset is filtered to include records with a non-null workload ID and one
+of four workload types: training, offline inference, online inference or
+development. The corresponding recorded values are \path|training|,
+\path|offline_inference|, \path|online_inference| and \path|dev|. Both
+conditions are applied together without recoding the labels.
+
+Of the 4,792,402 records with a non-null workload ID, 82,778 fall outside
+these four workload types. After filtering, the primary population contains
+4,709,624 executions from 473,265 workloads, representing 11.62\% of the
+original dataset. In total, 35,812,697 records are excluded. These eligibility
+conditions do not produce a random sample and the retained and excluded
+records were not compared for differences in duration or metadata.
+
+Table~\ref{tab:appendix_A-extra-1} summarizes the populations used in the
+study.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Dataset sizes before and after filtering.}
+\label{tab:appendix_A-extra-1}
+
+\begin{tabularx}{\textwidth}{
+>{\raggedright\arraybackslash}X
+>{\raggedright\arraybackslash}X
+>{\raggedright\arraybackslash}X}
+
+\toprule
+Population & Execution rows & Distinct workloads \\
+\midrule
+
+Original dataset
+& 40,522,321 & 501,183 non-null IDs \\
+
+Records with workload IDs
+& 4,792,402 & 501,183 \\
+
+Primary population
+& 4,709,624 & 473,265 \\
+
+Records removed for Experiment 3
+& 1,337,194 & 131,648 \\
+
+Restricted population
+& 3,372,430 & 341,617 \\
+
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Training accounts for nearly two-thirds of the retained executions, followed
+by offline inference and online inference. The distribution across the four
+workload types is shown in Table~\ref{tab:A.1}.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Workload-type distribution in the primary
+population.}
+\label{tab:A.1}
+
+\begin{tabularx}{\textwidth}{
+>{\raggedright\arraybackslash}X
+>{\raggedright\arraybackslash}X
+>{\raggedright\arraybackslash}X}
+
+\toprule
+Workload type & Execution rows & Share (\%) \\
+\midrule
+
+training & 2,959,547 & 62.84 \\
+offline\_inference & 1,031,311 & 21.90 \\
+online\_inference & 689,960 & 14.65 \\
+dev & 28,806 & 0.61 \\
+
+\bottomrule
+\end{tabularx}
+
+\par\smallskip
+\begin{minipage}{\textwidth}
+\footnotesize
+Percentages are based on execution counts rather
+than the number of distinct workloads.
+\end{minipage}
+
+\end{table}
+
+\subsection{Execution Duration}\label{app:A.3}
+
+The prediction target is the recorded execution duration in hours, given by
+\path|duration_hours|. No missing, nonfinite or nonpositive duration values
+were found in the original dataset. Preprocessing stops if an invalid duration
+is found rather than dropping it.
+
+Before filtering, the median duration is 0.422222 hours, with the 95th and
+99th percentiles at 9.688889 and 59.622222 hours, respectively. The maximum
+recorded duration is 1,824 hours. The quantiles use the continuous-quantile
+calculation at probabilities 0.50, 0.95 and 0.99 and describe the unfiltered
+input.
+
+All qualifying records are retained regardless of their duration. Given the
+wide range of recorded durations, model training uses
+\path|log1p(duration_hours)| as the target.
+
+\subsection{Dataset Partitioning}\label{app:A.4}
+
+The dataset is divided into training, validation and test sets at the workload
+level. For workload ID \(w\) and split seed \(s\), the pair \([s,w]\) is
+serialized as compact UTF-8 JSON using \path|ensure_ascii=False| and
+\path|separators=(',',':')|. The first eight bytes of its SHA-256 digest are
+read as an unsigned big-endian integer and divided by \(2^{64}\). Values below
+0.70 enter training, values from 0.70 to below 0.85 enter validation and the
+remaining values enter testing.
+
+This gives an approximate 70/15/15 split across workloads. The proportions of
+execution records may differ because workloads contain different numbers of
+executions. All executions belonging to the same workload remain in the same
+partition.
+
+Table~\ref{tab:A.2} shows the partition sizes used in Experiment 1.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Primary dataset split using seed 20260927.}
+\label{tab:A.2}
+
+\begin{tabularx}{\textwidth}{
+>{\raggedright\arraybackslash}X
+>{\raggedright\arraybackslash}X
+>{\raggedright\arraybackslash}X
+>{\raggedright\arraybackslash}X
+>{\raggedright\arraybackslash}X
+>{\raggedright\arraybackslash}X
+>{\raggedright\arraybackslash}X}
+
+\toprule
+Partition & Workloads & Executions & training
+& offline\_inference & online\_inference & dev \\
+\midrule
+
+train & 331,486 & 3,339,542 & 2,091,126
+& 764,755 & 465,571 & 18,090 \\
+
+validation & 71,074 & 658,761 & 426,146
+& 131,683 & 95,598 & 5,334 \\
+
+test & 70,705 & 711,321 & 442,275
+& 134,873 & 128,791 & 5,382 \\
+
+\bottomrule
+\end{tabularx}
+
+\par\smallskip
+\begin{minipage}{\textwidth}
+\footnotesize
+The same partition is used for all three fitting
+seeds in Experiment 1.
+\end{minipage}
+
+\end{table}
+
+Experiment 2 compares two partitions generated using split seeds 20260927 and
+20261020, while keeping the fitting seed fixed at 20260927.
+
+Before Experiment 3, workloads appearing in either of the previous test sets
+are removed. The two test sets contain 70,705 and 71,500 workloads, with
+10,557 appearing in both. This removes 131,648 workloads and their 1,337,194
+executions without using their test results.
+
+The remaining 3,372,430 executions from 341,617 workloads form the restricted
+population. Ten new partitions are generated using split seeds
+20261028--20261106 with the same partitioning method and a fixed fitting seed
+of 20260927.
+
+No further changes are made to the features or target. Experiment 3 examines
+only the validation results from these partitions. The partitions can share
+workloads across seeds, so they are not independent replications.
+
+The recorded duration and metadata are used retrospectively. The upstream
+meaning of repeated pod records, the full semantics of \path|duration_hours|
+and the availability of metadata before execution remain unverified.

@@ -1,0 +1,126 @@
+\section{Metrics and Statistical Calculations}\label{app:F}
+
+\setcounter{table}{0}
+\setcounter{figure}{0}
+
+\setcounter{equation}{0}
+
+\subsection{Aggregation units and ranking reversal}\label{app:F.1}
+
+Let execution \(i\) of workload \(w\) have duration \(d_{wi}\), target
+\(z_{wi}=\log(1+d_{wi})\) and model prediction \(\hat z_{m,wi}\). Define
+absolute log error \(\ell_{m,wi}=|z_{wi}-\hat z_{m,wi}|\), workload count
+\(n_w\), total executions \(N=\sum_w n_w\) and number of evaluated workloads
+\(W\). With \(\bar\ell_{m,w}=n_w^{-1}\sum_i\ell_{m,wi}\), the two LogMAE
+measures are
+
+\begin{equation}
+L_m^{\mathrm{exec}}=\sum_w\frac{n_w}{N}\bar\ell_{m,w},\qquad
+L_m^{\mathrm{work}}=\frac1W\sum_w\bar\ell_{m,w}.
+\end{equation}
+
+The first gives every execution equal weight. The second averages within each
+workload and then gives every workload equal weight. Neither weights errors by
+duration or GPU time and neither directly measures scheduling outcomes.
+Equal-workload weighting is applied only during evaluation.
+
+For either measure, gain is \(G=L_0-L_1\) and relative gain is \(100G/L_0\)
+when \(L_0>0\). A zero baseline loss makes the relative quantity undefined.
+Put \(b_w=\bar\ell_{0,w}-\bar\ell_{1,w}\). Then
+
+\begin{equation}
+G^{\mathrm{exec}}=\sum_w\frac{n_w}{N}b_w,\quad
+G^{\mathrm{work}}=\frac1W\sum_wb_w,\quad
+G^{\mathrm{exec}}-G^{\mathrm{work}}
+=\sum_w\left(\frac{n_w}{N}-\frac1W\right)b_w.
+\end{equation}
+
+This identity compares the two ways of averaging the same errors. In
+Experiment 3 split 20261102, \(G^{\mathrm{exec}}=-0.016162609\) and
+\(G^{\mathrm{work}}=+0.007847947\); hence the reweighting difference is
+\ensuremath{-}0.024010556 LogMAE. The signs differ because the errors receive
+different weights, without changing any predictions.
+
+\subsection{Additive signed contributions}\label{app:F.2}
+
+For a group of executions \(A\), define
+
+\begin{equation}
+C_A=\frac1N\sum_{(w,i)\in A}(\ell_{0,wi}-\ell_{1,wi}).
+\end{equation}
+
+For nonoverlapping groups covering all evaluated executions, \(\sum_A
+C_A=G^{\mathrm{exec}}\). A group's within-group mean gain instead divides by
+\(N_A\), so \(C_A=(N_A/N)G_A\). For frequency concentration, count executions
+by workload in each validation partition and sort workloads by descending
+execution count, breaking ties by ascending workload identifier. Select the
+first \(\lceil0.01W\rceil\) workloads, where \(W\) is the number of validation
+workloads. Report their execution share. Compute each group's signed
+contribution using the total number of validation executions as the
+denominator. Table~\ref{tab:E.2} and Figure~\ref{fig:F08}(b) use this
+deterministic procedure. Error-ranked groups use observed loss differences and
+answer a different, descriptive question.
+
+Experiment 2 expresses deterioration as \(D_A=-C_A\). A normalized signed
+share, \(D_A/\sum_BD_B\), can be negative or exceed one when gains and losses
+cancel; it is undefined if net deterioration is zero. This differs from
+dividing a group's positive workload-level deterioration by the total positive
+workload-level deterioration. Groups defined by different feature combinations
+or nested frequency cutoffs can overlap and must not be added. A workload can
+also span types, so type-specific workload counts need not sum to the overall
+number of distinct workloads.
+
+\subsection{Duration-shift and residual diagnostics}\label{app:F.3}
+
+For a chosen population, let \(\mu_w\) be a workload's mean log duration,
+\(E=\sum_w(n_w/N)\mu_w\) the execution-weighted mean and
+\(U=W^{-1}\sum_w\mu_w\) the equal-workload mean. Define
+
+\begin{equation}
+F=E-U=\sum_w\left(\frac{n_w}{N}-\frac1W\right)(\mu_w-U).
+\end{equation}
+
+Centering does not change the sum because the weights sum to zero. Across
+training and validation populations, \(\Delta E=\Delta U+\Delta F\). This
+separates a change in the average of workload mean log durations from a
+change in how workload frequency weights those means. It compares population summaries rather
+than pairing training workloads with validation workloads and does not
+establish a cause for the change. For second-split online inference, the
+reported terms are \(-0.848675 = +0.031011 - 0.879686\), to presentation
+precision. A stable marginal duration mean likewise does not imply stable
+prediction error.
+
+Signed residuals are \(r_{m,wi}=z_{wi}-\hat z_{m,wi}\): positive means
+underprediction and negative means overprediction. Mean residuals show the
+direction of average error, but positive and negative errors can cancel. They
+are therefore reported alongside absolute-error contributions and the numbers
+of supporting workloads. The literal \path|unknown| model category remains an
+observed category, rather than being recoded as missing or interpreted as a
+workload type.
+
+\subsection{Duration-scale metrics, pairing and uncertainty}\label{app:F.4}
+
+Original-duration predictions use \(\hat d=\operatorname{expm1}(\max(\hat
+z,0))\). Duration MAE and median absolute error compare these predictions with
+observed durations in hours. Nonfinite inverse-transformed values make the
+affected summaries undefined rather than causing rows to be dropped. No
+inverse-transform overflow was recorded. Primary LogMAE uses raw log
+predictions, without this clipping. The implemented Spearman coefficient uses
+average ranks of \(z\) and raw \(\hat z\); it returns undefined for constant
+inputs or fewer than two observations.
+
+Both models are evaluated on the same executions, matched by source-row
+number, workload ID, type and duration. The implementation rejects missing or
+duplicate row numbers and mismatched pairs. Further checks are described in
+\path|REPRODUCIBILITY_DETAILS.md|.
+
+Experiment 1's bootstrap resamples test workload IDs with replacement,
+preserving every execution of each selected workload and its multiplicity.
+Each replicate divides resampled loss sums by the resampled execution count,
+so workload-cluster resampling preserves an execution-weighted metric; it does
+not turn it into equal-workload evaluation. The same draws apply to both
+models. The saved intervals use 1,000 replicates, seed 20260927 and the 2.5th
+and 97.5th percentiles. They condition on fixed fitted models and do not
+capture retraining/selection uncertainty. Experiment 2's conditional
+validation intervals are separately identified in Appendix~\ref{app:D};
+Experiment 3's across-partition SDs are not bootstrap intervals.
